@@ -1239,6 +1239,6 @@ function addRailCard(slide, x, y, w, h, railColor = C.blue) {
 }
 
 // ---------- save ----------
-pres.writeFile({ fileName: "/home/assets/output.pptx" }).then(f => {
+pres.writeFile({ fileName: "output.pptx" }).then(f => {
   console.log("Saved:", f);
 });

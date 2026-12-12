@@ -1,9 +1,13 @@
 ---
 name: edx-api-field-contract-guard
-description: Use this skill whenever a task touches an API contract in either direction—response fields, query/path parameters, request payloads, DTO/interface/type definitions, schemas, mock data, adapters, store mapping, UI rendering, field mismatches, edit round trips, or legacy API migration. It establishes endpoint-scoped field facts, resolves conflicting evidence, separates confirmed contracts from inferred business gaps, and blocks assumptions from entering production code or recommendations.
+description: "Verify API field existence, direction and meaning when contracts change or evidence disagrees. 用于新增字段、读写契约不一致、字段缺失、接口迁移。已确认字段的普通展示或样式调整不触发完整审计。"
 ---
 
 # API Field Contract Guard
+
+## Scope
+
+Audit the fields whose existence, meaning, write permission or absence changes the task. A layout change, a display-only refactor with an unchanged data contract, or routine use of an already established field needs no full ledger. For a single-field question, state the scoped fact, evidence and consequence directly. Expand the ledger for multi-field changes, migrations and conflicts.
 
 ## Core model: every field needs an identity card
 
@@ -64,7 +68,7 @@ For edit round trips, audit both halves independently: the detail response used 
 
 ### 2. Establish facts and evidence strength
 
-Build a field ledger before code or recommendations:
+Keep the relevant evidence before recommending or implementing a mapping. Example ledger
 
 ```md
 ✅ 已确认字段
@@ -135,7 +139,7 @@ Equal-looking names are mappings only when the contract or adapter evidence conf
 
 ## Required output
 
-Use the relevant sections; omit empty branches rather than inventing content.
+Use the relevant sections for a full audit. Omit empty branches. Do not reproduce this template for a single scoped question.
 
 ```md
 ## 契约作用域

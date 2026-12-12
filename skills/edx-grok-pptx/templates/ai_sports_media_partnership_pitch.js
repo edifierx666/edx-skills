@@ -790,7 +790,7 @@ async function main() {
     });
   }
 
-  await pres.writeFile({ fileName: "/home/assets/Big_League_News_Revised.pptx" });
+  await pres.writeFile({ fileName: "Big_League_News_Revised.pptx" });
   console.log("Revised deck created.");
 }
 

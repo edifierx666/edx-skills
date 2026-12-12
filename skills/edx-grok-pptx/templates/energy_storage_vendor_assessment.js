@@ -705,7 +705,7 @@ async function buildPresentation() {
   }
 
   // ─── WRITE FILE ─────────────────────────────────────────────────────────────
-  const outPath = "/home/assets/Grid_Storage_Evaluation.pptx";
+  const outPath = "Grid_Storage_Evaluation.pptx";
   await pres.writeFile({ fileName: outPath });
   console.log("Presentation saved to:", outPath);
 }

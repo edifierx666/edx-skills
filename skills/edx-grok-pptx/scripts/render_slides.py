@@ -23,10 +23,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-try:
-    from office.soffice import get_soffice_env
-except ImportError:
-    get_soffice_env = None
+from office.render import convert, render_pages
 
 try:
     from PIL import Image, ImageDraw, ImageFont
@@ -40,45 +37,9 @@ def convert_pptx_to_images(
     dpi: int = 150,
 ) -> list[Path]:
     """Convert PPTX → PDF → individual JPEG images."""
-    outdir.mkdir(parents=True, exist_ok=True)
-
-    # Step 1: PPTX → PDF
     with tempfile.TemporaryDirectory() as tmpdir:
-        env = get_soffice_env() if get_soffice_env else None
-        result = subprocess.run(
-            ["soffice", "--headless", "--convert-to", "pdf", "--outdir", tmpdir, str(pptx_path)],
-            capture_output=True,
-            text=True,
-            env=env,
-            timeout=120,
-        )
-        if result.returncode != 0:
-            print(f"Error: soffice conversion failed: {result.stderr}", file=sys.stderr)
-            sys.exit(1)
-
-        pdf_path = Path(tmpdir) / f"{pptx_path.stem}.pdf"
-        if not pdf_path.exists():
-            # Sometimes soffice outputs with slightly different name
-            pdfs = list(Path(tmpdir).glob("*.pdf"))
-            if pdfs:
-                pdf_path = pdfs[0]
-            else:
-                print("Error: PDF not produced by soffice", file=sys.stderr)
-                sys.exit(1)
-
-        # Step 2: PDF → individual JPEGs
-        result = subprocess.run(
-            ["pdftoppm", "-jpeg", "-r", str(dpi), str(pdf_path), str(outdir / "slide")],
-            capture_output=True,
-            text=True,
-            timeout=120,
-        )
-        if result.returncode != 0:
-            print(f"Error: pdftoppm failed: {result.stderr}", file=sys.stderr)
-            sys.exit(1)
-
-    images = sorted(outdir.glob("slide-*.jpg"))
-    return images
+        pdf = convert(pptx_path, Path(tmpdir), "pdf")
+        return render_pages(pdf, outdir, "slide", dpi)
 
 
 def create_contact_sheet(
@@ -150,7 +111,12 @@ def main():
     outdir.mkdir(parents=True, exist_ok=True)
 
     print(f"Converting {pptx_path.name} → images ({args.dpi} DPI)...")
-    images = convert_pptx_to_images(pptx_path, outdir, dpi=args.dpi)
+    if args.cols <= 0 or args.dpi <= 0:
+        parser.error("DPI and columns must be positive")
+    try:
+        images = convert_pptx_to_images(pptx_path, outdir, dpi=args.dpi)
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
+        sys.exit(f"Error: {error}")
 
     if not images:
         print("Error: No slide images produced", file=sys.stderr)

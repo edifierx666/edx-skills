@@ -1,0 +1,21 @@
+{
+  "skill": "edx-api-field-contract-guard",
+  "test_cases": [
+    {
+      "input": "接口迁移后列表少了三个字段，帮我查是否还能用。",
+      "should_trigger": true
+    },
+    {
+      "input": "详情能读到这个字段，更新接口也能提交吗？",
+      "should_trigger": true
+    },
+    {
+      "input": "只把列表的列宽调大，不碰字段和数据。",
+      "should_trigger": false
+    },
+    {
+      "input": "保存时请求到底有没有发出？",
+      "should_trigger": false
+    }
+  ]
+}

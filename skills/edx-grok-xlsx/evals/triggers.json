@@ -1,0 +1,21 @@
+{
+  "skill": "edx-grok-xlsx",
+  "test_cases": [
+    {
+      "input": "检查这个工作簿的公式错误。",
+      "should_trigger": true
+    },
+    {
+      "input": "把 CSV 转成 Excel 并保留计算公式。",
+      "should_trigger": true
+    },
+    {
+      "input": "给我一段 Python 代码，不要产生表格。",
+      "should_trigger": false
+    },
+    {
+      "input": "文案里提到了 Excel，只改错别字。",
+      "should_trigger": false
+    }
+  ]
+}

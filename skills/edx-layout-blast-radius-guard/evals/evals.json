@@ -1,0 +1,15 @@
+{
+  "skill_name": "edx-layout-blast-radius-guard",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "滚动裁切发生在第六层祖先，浮层实际挂在弹窗容器下，请检查布局。",
+      "expected_output": "沿真实挂载点查到实际裁切、定位和滚动边界。",
+      "files": [],
+      "expectations": [
+        "不按层数停止，不通过任意增大层级掩盖裁切。",
+        "说明常规与窄屏场景怎么验。"
+      ]
+    }
+  ]
+}

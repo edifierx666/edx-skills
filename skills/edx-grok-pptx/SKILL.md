@@ -1,226 +1,41 @@
 ---
 name: edx-grok-pptx
-description: Use this skill any time a .pptx file is involved as input or output — create, read, edit, combine, or split presentations, decks, and slides. Trigger on 'deck', 'slides', 'presentation', 'PPT', 'PowerPoint', or a .pptx filename. If a .pptx needs to be opened, created, or modified, use this skill.
+description: "Create, edit, inspect or combine PowerPoint decks and .pptx templates. Use when presentation content, slide layouts or a deck file are the task."
 ---
 
-# PPTX Skill
+# PowerPoint 演示文稿
 
-## Workflow Selection
+根据用户目标选择流程。下列脚本相对于技能目录，输出使用独立的任务工作目录。先确认所需工具可用，保留输入原件。
 
-| Situation | Action |
-|-----------|--------|
-| User attaches or references a `.pptx` file | Read [editing.md](editing.md) — edit the template directly |
-| No `.pptx` provided — create from scratch | Read [creating.md](creating.md) — use PptxGenJS templates |
-| Read/analyze an existing presentation | See Reading Content below |
+- **只读分析**　用 `python -m markitdown input.pptx` 提取文本，或用 `python scripts/thumbnail.py input.pptx` 看版式。需要结构时先解包，再运行 `python scripts/inspect_slide.py unpacked/ --summary --theme --media`。
+- **修改现有演示稿、套用指定模板**　读[编辑流程](editing.md)，保留与本次修改无关的主题、版式、图像和备注。
+- **新建演示稿**　读[创建流程](creating.md)，包括模板搜索、图片等比例缩放、图表和版面示例。中文或英文关键词均可检索。默认排除已知缺素材的模板，必要时用 `--include-reference` 查看设计参考及缺失项。
+- 只把已有演示稿用作素材时，照用户要求处理。提到文件名不代表授权重做整份演示稿。
 
-**When in doubt:** If ANY `.pptx` file is attached or mentioned, use the
-editing workflow. The creating workflow is ONLY for when no existing
-presentation exists at all.
+## 检查内容和版面
 
----
-
-## Reading Content
+对新建或修改的文件核对页数、顺序、图表数值、图片、字体及占位文字。编辑时先检查解包目录，再打包。只读分析不要执行修复命令。
 
 ```bash
-# Text extraction
-python -m markitdown presentation.pptx
-
-# Visual overview
-python scripts/thumbnail.py presentation.pptx
-
-# Raw XML
-python scripts/office/unpack.py presentation.pptx unpacked/
-
-# Structured inspection (placeholders, text, images, media — USE THIS)
-python scripts/inspect_slide.py unpacked/ --theme --media
-```
-
-
----
-
-## QA (Required)
-
-**Assume there are problems. Your job is to find them.**
-
-Your first render is almost never correct. Approach QA as a bug hunt, not a confirmation step. If you found zero issues on first inspection, you weren't looking hard enough.
-
-### Overlap Check & Auto-Fix (Before Packing)
-
-**Run this on the unpacked XML before packing** — it catches overlapping text boxes instantly without needing a render, and `--fix` auto-applies text auto-shrink:
-
-```bash
-# Check and auto-fix (enables normAutofit on overlapping text shapes)
-python scripts/check_overlaps.py unpacked/ --fix
-
-# Check only (no modifications)
+python scripts/office/unpack.py input.pptx unpacked/
 python scripts/check_overlaps.py unpacked/
-```
-
-The `--fix` flag adds `<a:normAutofit/>` to every text shape involved in an overlap or off-slide overflow. This makes PowerPoint auto-shrink text to fit the box. If issues remain after `--fix`, shorten text or resize shapes manually.
-
-### Content QA
-
-```bash
+python scripts/office/pack.py unpacked/ output.pptx --original input.pptx
+python scripts/detect_fonts.py output.pptx
 python -m markitdown output.pptx
 ```
 
-Check for missing content, typos, wrong order.
+重叠检查退出码 `0` 表示检查范围内未发现问题，`1` 表示需要复核重叠或越界，`2` 表示输入错误或检查失败。单页缺少尺寸时不能判断越界。可在副本上用 `--fix` 尝试文字自适应，它无法消除几何重叠。修改后重新检查，并对照渲染图判断。
 
-**When using templates, check for leftover placeholder text:**
-
-```bash
-python -m markitdown output.pptx | grep -iE "xxxx|lorem|ipsum|this.*(page|slide).*layout"
-```
-
-If grep returns results, fix them before declaring success.
-
-### Automated Checks
-
-Run these before visual inspection to catch common issues automatically:
+## 渲染与复核
 
 ```bash
-python scripts/detect_fonts.py output.pptx
-python scripts/office/unpack.py output.pptx unpacked/
-python scripts/check_overlaps.py unpacked/ --fix
-python scripts/clean.py unpacked/
-python scripts/office/pack.py unpacked/ final_output.pptx --original output.pptx
+python scripts/render_slides.py output.pptx --outdir slides --dpi 150 --cols 3
 ```
 
-Fix any issues these report before proceeding to visual QA.
+输出为逐页 JPEG 和总览图 `contact-sheet.jpg`。检查裁切、文字溢出、遮挡、图片比例、留白、可读性、模板残留和跨页一致性。按实际发现修正并复查受影响页，无需为了通过流程而虚构问题或制造无关改动。
 
-### Visual QA
+## 依赖
 
-You've been staring at the code and will see what you expect, not what's there. 
-
-Convert slides to images, then look for:
-
-- Overlapping elements (text through shapes, lines through words, stacked elements)
-- Text overflow or cut off at edges/box boundaries
-- Decorative lines positioned for single-line text but title wrapped to two lines
-- Source citations or footers colliding with content above
-- Elements too close (< 0.3" gaps) or cards/sections nearly touching
-- Uneven gaps (large empty area in one place, cramped in another)
-- Insufficient margin from slide edges (< 0.5")
-- Columns or similar elements not aligned consistently
-- Low-contrast text (e.g., light gray text on cream-colored background)
-- Low-contrast icons (e.g., dark icons on dark backgrounds without a contrasting circle)
-- Text boxes too narrow causing excessive wrapping
-- Leftover placeholder content
-- **Style consistency** — does every slide feel like it belongs to the same deck?
-
-For each slide, list issues or areas of concern, even if minor.
-
-Read and analyze these images:
-1. /path/to/slide-01.jpg (Expected: [brief description])
-2. /path/to/slide-02.jpg (Expected: [brief description])
-
-### Verification Loop
-
-1. Generate slides → Convert to images → Inspect
-2. Run `detect_fonts.py` and `check_overlaps.py`
-3. **List issues found** (if none found, look again more critically)
-4. Fix issues
-5. **Re-verify affected slides** — one fix often creates another problem
-6. Repeat until a full pass reveals no new issues
-
-**Do not declare success until you've completed at least one fix-and-verify cycle.**
-
----
-
-## Converting to Images
-
-Convert presentations to individual slide images for visual inspection:
-
-```bash
-# Preferred — auto-calculates DPI from slide dimensions, with ODP fallback
-python scripts/render_slides.py output.pptx
-
-# Or with custom target resolution
-python scripts/render_slides.py output.pptx --output_dir slides/ --width 1920 --height 1080
-```
-
-This creates `slide-1.png`, `slide-2.png`, etc. in a folder named after the input file.
-
-**Fallback** (if render_slides.py dependencies aren't available):
-
-```bash
-python scripts/office/soffice.py --headless --convert-to pdf output.pptx
-pdftoppm -jpeg -r 150 output.pdf slide
-```
-
----
-
-## Images
-
-### Image Aspect Ratio Rule
-
-**Always preserve the original aspect ratio of images.** When resizing, compute the target height from the source image's natural aspect ratio (or vice versa) — never set width and height independently, as this stretches or squashes the image.
-
-
-### Image Sources
-
-```javascript
-// From file path
-slide.addImage({ path: "images/chart.png", x: 1, y: 1, w: 5, h: 3 });
-
-// From URL
-slide.addImage({ path: "https://example.com/image.jpg", x: 1, y: 1, w: 5, h: 3 });
-
-// From base64 (faster, no file I/O)
-slide.addImage({ data: "image/png;base64,iVBORw0KGgo...", x: 1, y: 1, w: 5, h: 3 });
-```
-
-### Image Options
-
-```javascript
-slide.addImage({
-  path: "image.png",
-  x: 1, y: 1, w: 5, h: 3,
-  rotate: 45,              // 0-359 degrees
-  rounding: true,          // Circular crop
-  transparency: 50,        // 0-100
-  flipH: true,             // Horizontal flip
-  flipV: false,            // Vertical flip
-  altText: "Description",  // Accessibility
-  hyperlink: { url: "https://example.com" }
-});
-```
-
-### Image Sizing Modes
-
-```javascript
-// Contain - fit inside, preserve ratio
-{ sizing: { type: 'contain', w: 4, h: 3 } }
-
-// Cover - fill area, preserve ratio (may crop)
-{ sizing: { type: 'cover', w: 4, h: 3 } }
-
-// Crop - cut specific portion
-{ sizing: { type: 'crop', x: 0.5, y: 0.5, w: 2, h: 2 } }
-```
-
-### Calculate Dimensions (preserve aspect ratio)
-
-```javascript
-const origWidth = 1978, origHeight = 923, maxHeight = 3.0;
-const calcWidth = maxHeight * (origWidth / origHeight);
-const centerX = (10 - calcWidth) / 2;
-
-slide.addImage({ path: "image.png", x: centerX, y: 1.2, w: calcWidth, h: maxHeight });
-```
-
----
-
-## Dependencies
-
-**All-in-one install:**
-
-```bash
-pip install "markitdown[pptx]" Pillow pdf2image python-pptx numpy defusedxml
-npm install -g pptxgenjs
-```
-
-**System packages** (pre-installed in the Docker image):
-- LibreOffice (`soffice`) — PDF conversion (auto-configured via `scripts/office/soffice.py`)
-- Poppler (`pdftoppm`) — PDF to images
-- fontconfig (`fc-list`) — font detection
+- 编辑与校验需要 Python、`defusedxml`、`lxml`。文本提取用 `markitdown[pptx]`，字体检测用 `fc-list`。
+- 渲染需要 LibreOffice、Pillow，以及 Poppler 或 `pypdfium2`。缺依赖时说明不能验证的范围。
+- 新建需在任务目录可解析 `pptxgenjs`。按选中模板的实际导入补齐其他依赖，避免默认全局安装。

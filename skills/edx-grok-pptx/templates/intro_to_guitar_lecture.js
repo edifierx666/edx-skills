@@ -1048,7 +1048,7 @@ function addFooter(slide, pageStr, color = MUTED) {
 }
 
 // ---- Write file ----
-const outPath = "/home/assets/Intro_to_Guitar-replica.pptx";
+const outPath = "Intro_to_Guitar-replica.pptx";
 pres.writeFile({ fileName: outPath }).then((f) => {
   console.log("Wrote:", f);
 });

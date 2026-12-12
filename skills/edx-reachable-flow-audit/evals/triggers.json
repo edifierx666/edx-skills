@@ -1,0 +1,21 @@
+{
+  "skill": "edx-reachable-flow-audit",
+  "test_cases": [
+    {
+      "input": "按钮点了没反应，证明处理函数有没有被执行。",
+      "should_trigger": true
+    },
+    {
+      "input": "这个分支是不是死代码？",
+      "should_trigger": true
+    },
+    {
+      "input": "先整体讲讲模块怎么工作。",
+      "should_trigger": false
+    },
+    {
+      "input": "把表单补成可保存的完整流程。",
+      "should_trigger": false
+    }
+  ]
+}

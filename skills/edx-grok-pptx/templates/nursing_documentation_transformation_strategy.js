@@ -558,7 +558,7 @@ async function buildDeck() {
   addFooter(s12, 12, TOTAL);
 
   // ── WRITE ─────────────────────────────────────────────────────────
-  await pres.writeFile({ fileName: "/home/assets/NursingDocTransformation.pptx" });
+  await pres.writeFile({ fileName: "NursingDocTransformation.pptx" });
   console.log("Deck created successfully.");
 }
 

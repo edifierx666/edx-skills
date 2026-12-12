@@ -1,6 +1,9 @@
 import json
 import sys
+import tempfile
+from pathlib import Path
 
+from check_bounding_boxes import check_fields
 from pypdf import PdfReader, PdfWriter
 from pypdf.annotations import FreeText
 
@@ -32,16 +35,22 @@ def fill_pdf_form(input_pdf_path, fields_json_path, output_pdf_path):
     with open(fields_json_path, "r") as f:
         fields_data = json.load(f)
 
+    output = Path(output_pdf_path)
+    if output.resolve() == Path(input_pdf_path).resolve():
+        raise ValueError("Choose a separate output PDF")
     reader = PdfReader(input_pdf_path)
-    writer = PdfWriter()
-
-    writer.append(reader)
 
     pdf_dimensions = {}
     for i, page in enumerate(reader.pages):
         mediabox = page.mediabox
-        pdf_dimensions[i + 1] = [mediabox.width, mediabox.height]
+        pdf_dimensions[i + 1] = (float(mediabox.width), float(mediabox.height))
 
+    messages = check_fields(fields_data, pdf_dimensions)
+    issues = [msg for msg in messages if msg.startswith("FAILURE:")]
+    if issues:
+        raise ValueError("\n".join(issues))
+    writer = PdfWriter()
+    writer.append(reader)
     annotations = []
     for field in fields_data["form_fields"]:
         page_num = field["page_number"]
@@ -87,8 +96,17 @@ def fill_pdf_form(input_pdf_path, fields_json_path, output_pdf_path):
         annotations.append(annotation)
         writer.add_annotation(page_number=page_num - 1, annotation=annotation)
 
-    with open(output_pdf_path, "wb") as output:
-        writer.write(output)
+    if not annotations:
+        raise ValueError("No nonempty text fields to fill")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
+        staged = Path(tmp) / "annotated.pdf"
+        with staged.open("wb") as stream:
+            writer.write(stream)
+        with staged.open("rb") as stream:
+            if len(PdfReader(stream).pages) != len(reader.pages):
+                raise ValueError("Output page count changed")
+        staged.replace(output)
 
     print(f"Successfully filled PDF form and saved to {output_pdf_path}")
     print(f"Added {len(annotations)} text annotations")
@@ -102,4 +120,7 @@ if __name__ == "__main__":
     fields_json = sys.argv[2]
     output_pdf = sys.argv[3]
 
-    fill_pdf_form(input_pdf, fields_json, output_pdf)
+    try:
+        fill_pdf_form(input_pdf, fields_json, output_pdf)
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        sys.exit(f"Error: {error}")

@@ -1,7 +1,7 @@
 // Seaborn training deck
 const pptxgen = require("pptxgenjs");
 
-const P = "/home/assets/plots";
+const P = "./assets/plots";
 const DIMS = {"annotated_bars":[9940,7285],"ctx_notebook":[8744,5896],"ctx_talk":[9109,6191],"despine_after":[8778,6250],"despine_before":[8778,6250],"heatmap":[9924,6951],"kdeplot":[10205,6564],"mpl_bar":[9815,6666],"mpl_scatter":[9808,6673],"regplot":[9808,6564],"relplot":[12273,6040],"sns_bar":[9815,6666],"sns_scatter":[9808,6673],"title_bg":[3990,2250],"violin":[9815,6557]};
 const dim = (name) => {
   const [w, h] = DIMS[name];
@@ -969,5 +969,5 @@ showcaseSlide({
   });
 }
 
-pres.writeFile({ fileName: "/home/assets/seaborn_training.pptx" })
+pres.writeFile({ fileName: "seaborn_training.pptx" })
   .then((f) => console.log("wrote", f));

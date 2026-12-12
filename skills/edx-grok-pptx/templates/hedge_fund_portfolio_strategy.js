@@ -372,7 +372,7 @@ async function main() {
 
   s12.addText("CONFIDENTIAL  |  FOR QUALIFIED INVESTORS ONLY  |  2026", { x: 0.8, y: 5.15, w: 5, h: 0.25, fontSize: 9, fontFace: "Calibri", color: C.grayDark, charSpacing: 2, margin: 0 });
 
-  await pres.writeFile({ fileName: "/home/assets/Dragon_Portfolio_Strategy_Uploaded.pptx" });
+  await pres.writeFile({ fileName: "Dragon_Portfolio_Strategy_Uploaded.pptx" });
   console.log("Done!");
 }
 

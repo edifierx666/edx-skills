@@ -1155,7 +1155,7 @@ async function build() {
   }
 
   // ---------- Save ----------
-  await pres.writeFile({ fileName: "/home/assets/Deliverable_8_replica.pptx" });
+  await pres.writeFile({ fileName: "Deliverable_8_replica.pptx" });
   console.log("Wrote Deliverable_8_replica.pptx");
 }
 

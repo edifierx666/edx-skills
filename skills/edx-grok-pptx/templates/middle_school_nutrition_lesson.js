@@ -794,5 +794,5 @@ function addFooter(slide, pageNum, opts = {}) {
 
 // ---------- Write file ----------
 pres
-  .writeFile({ fileName: "/home/assets/Nutritionist-2-recreated.pptx" })
+  .writeFile({ fileName: "Nutritionist-2-recreated.pptx" })
   .then((f) => console.log("Wrote:", f));

@@ -407,7 +407,7 @@ async function main() {
     x: 0.8, y: 4.8, w: 8.4, h: 0.45, fontFace: B, fontSize: 13, color: C.lightTeal, margin: 0,
   });
 
-  await pres.writeFile({ fileName: "/home/assets/garyvee-content-model.pptx" });
+  await pres.writeFile({ fileName: "garyvee-content-model.pptx" });
   console.log("Done!");
 }
 

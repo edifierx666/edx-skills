@@ -1,0 +1,23 @@
+{
+  "skill_name": "edx-inline-code-annotation",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "给出一段可以复制的严格 JSON，并说明字段含义。",
+      "expected_output": "代码块仍是合法 JSON。",
+      "files": [],
+      "expectations": [
+        "说明写到代码块外，不添加行尾注释。"
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "解释这个小片段时不要写任何行内注释。",
+      "expected_output": "遵守用户格式偏好。",
+      "files": [],
+      "expectations": [
+        "不重复解释一眼可知的变量。"
+      ]
+    }
+  ]
+}

@@ -1,7 +1,11 @@
 // AI_Agents_Blockchain.pptx replica using pptxgenjs
 // Custom layout: 20" x 11.25"
 
+// This standalone template needs pptxgenjs, jszip and sharp.
 const pptxgen = require("pptxgenjs");
+const JSZip = require("jszip");
+const sharp = require("sharp");
+const fs = require("node:fs/promises");
 
 const pres = new pptxgen();
 pres.defineLayout({ name: "CUSTOM_20x11_25", width: 20, height: 11.25 });
@@ -1300,6 +1304,21 @@ buildSlide10();
 buildSlide11();
 buildSlide12();
 
-pres.writeFile({ fileName: "AI_Agents_Blockchain_replica.pptx" })
-  .then((fn) => console.log("Wrote:", fn))
-  .catch((e) => { console.error(e); process.exit(1); });
+// Keep the SVG originals and provide valid PNG previews for older viewers.
+// In Node.js, PptxGenJS may put the SVG bytes in both image parts.
+async function savePresentation(fileName) {
+  const zip = await JSZip.loadAsync(await pres.write({ outputType: "nodebuffer" }));
+  for (const part of zip.file(/^ppt\/media\/.*\.png$/i)) {
+    const data = await part.async("nodebuffer");
+    if (data.subarray(0, 256).toString().includes("<svg")) {
+      zip.file(part.name, await sharp(data, { density: 144 }).png().toBuffer());
+    }
+  }
+  await fs.writeFile(fileName, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
+  console.log("Wrote:", fileName);
+}
+
+savePresentation("AI_Agents_Blockchain_replica.pptx").catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

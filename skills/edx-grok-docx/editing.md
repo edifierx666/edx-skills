@@ -1,36 +1,13 @@
 # Editing Documents
 
-## When Given a Template — EDIT IT, NEVER Recreate
+## Choosing an input
 
-**If a .docx or .dotx template is attached, you MUST edit it directly. NEVER use docx-js to create from scratch.**
+Use the template or source document the user designated. An unrelated Word file in the workspace is not a template choice. Resolve script paths from the skill directory and use a fresh output directory for each job. Preserve the supplied file.
 
-### Finding the Template
-
-The template file may have any name and be in any directory. **Search for ALL Word file extensions**:
-
-```bash
-find /home/workdir -type f \( -name "*.docx" -o -name "*.dotx" -o -name "*.doc" -o -name "*.dotm" \) 2>/dev/null
-```
-
-⚠️ **Do NOT search for only `*.doc*`** — the glob `*.doc*` does NOT match `.dotx` files. Always list all extensions explicitly.
-
-If a template file is found, you MUST use it. Do NOT create from scratch.
-
-### Critical Rules
-
-1. **ALWAYS edit the template file, even when the content doesn't match.** Unpack the template, use `replace_text.py` to swap the text, keep everything else.
-
-2. **NEVER create from scratch with docx-js when a template exists.** Styled shapes, decorative elements, custom headers/footers, theme colors are all lost when recreating.
-
-3. **Do NOT adapt the template's colors or fonts to "match" the topic.** Keep the exact fonts, colors, and decorative elements from the template.
-
-4. **Reuse, don't recreate.** Use `inspect_doc.py --media` to see template assets. Preserve original media files.
-
-5. **.dotx files work the same as .docx** — `unpack.py` handles both. Do NOT try to convert .dotx to .docx first.
-
-6. **Never edit XML directly.** Always use the provided scripts. Do not use grep, sed, or the Edit tool on XML files.
-
----
+- Inspect and reuse its formatting, headers, media and section layout unless the user requests changes.
+- Open `.docx` and `.dotx` directly with the unpacker. For a legacy `.doc` file, convert a copy first. Macro-enabled templates require separate handling.
+- Prefer the replacement helpers for ordinary edits. For comments, revisions or structural changes they cannot express, consult [the XML guide](references/xml.md).
+- Pack to `.dotx` to keep a template or `.docx` to make a document. The packer updates the main content type on its working copy.
 
 ## Template Filling Workflow
 
@@ -197,8 +174,8 @@ python scripts/office/pack.py unpacked/ output.docx --original template.docx
 - **Headers and footers are separate** — use `inspect_headers.py` to see them, and `--all-files` with `replace_text.py` to edit them.
 - **Multi-section documents** have different page sizes/margins per section. Use `list_sections.py` to detect section breaks.
 - **.dotx files unpack directly** — do NOT convert to .docx first. `unpack.py` handles both.
-- **Never edit XML directly** — use the provided scripts for all modifications.
-- **Do NOT use `pandoc` on `.dotx` files** — it hangs. Use `unpack.py` + `inspect_doc.py` instead.
+- Use the replacement helpers for ordinary edits.
+- Use `inspect_doc.py` for a structured inventory of template contents.
 - **Do NOT manually run `soffice` + `pdftoppm`** — use `convert_doc.py` instead.
 
 ---
@@ -206,7 +183,7 @@ python scripts/office/pack.py unpacked/ output.docx --original template.docx
 ## Converting Between Formats
 
 ```bash
-# .doc or .dotx → .docx
+# .doc → .docx (use the packer for .dotx templates)
 python scripts/convert_doc.py legacy.doc --to docx
 
 # .docx → per-page images (for visual inspection)

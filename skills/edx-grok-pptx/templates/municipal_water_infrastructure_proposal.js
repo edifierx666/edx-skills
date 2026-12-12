@@ -889,7 +889,7 @@ async function buildPresentation() {
   }
 
   // ── Write file ──
-  const outputPath = "/home/assets/hanford_water_solutions.pptx";
+  const outputPath = "hanford_water_solutions.pptx";
   await pres.writeFile({ fileName: outputPath });
   console.log("Presentation saved to:", outputPath);
 }

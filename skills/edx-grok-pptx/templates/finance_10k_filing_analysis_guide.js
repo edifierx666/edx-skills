@@ -389,6 +389,6 @@ const W = 13.3, H = 7.5, M = 0.6, CW = W - 2 * M, FH = 0.4;
     s.addText("Source: SEC Office of Investor Education and Advocacy", { x: W - 6, y: H - 0.5, w: 5, h: 0.3, fontSize: 10, fontFace: BODY, color: GRAY, italic: true, align: "right", margin: 0 });
   }
 
-  await pres.writeFile({ fileName: "/home/assets/How_to_Read_a_10-K.pptx" });
+  await pres.writeFile({ fileName: "How_to_Read_a_10-K.pptx" });
   console.log("Done.");
 })();

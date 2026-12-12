@@ -21,7 +21,7 @@ Usage:
     # Match by text content instead of placeholder type
     python scripts/replace_text.py slide.xml --match "Christmas" --text "Holiday"
 
-    # Auto-shrink text to fit the text box (prevents overflow/overlap)
+    # Auto-shrink text inside the existing text box
     python scripts/replace_text.py slide.xml --ph ctrTitle --text "Long Title" --autofit
 
     # Preview without modifying (dry run)
@@ -41,11 +41,11 @@ JSON run format:
 """
 
 import json
-import re
 import sys
 from pathlib import Path
 
 import defusedxml.minidom
+from slide_text import children, enable_autofit, save_slide
 
 
 def _get_text(node):
@@ -134,31 +134,12 @@ def _find_target_shapes(dom, ph_type=None, match_text=None):
     return results
 
 
-def _get_default_format(txBody):
-    """Extract formatting from the first non-empty run in a txBody."""
-    for p in txBody.childNodes:
-        if p.nodeType != p.ELEMENT_NODE or p.tagName != "a:p":
-            continue
-        for child in p.childNodes:
-            if child.nodeType != child.ELEMENT_NODE or child.tagName != "a:r":
-                continue
-            for sub in child.childNodes:
-                if sub.nodeType == sub.ELEMENT_NODE and sub.tagName == "a:rPr":
-                    fmt = _extract_run_format(sub)
-                    if fmt:
-                        return fmt
-    return {}
-
-
-def _get_pPr_xml(txBody):
-    """Get the <a:pPr> XML string from the first paragraph, or a default."""
-    for p in txBody.childNodes:
-        if p.nodeType != p.ELEMENT_NODE or p.tagName != "a:p":
-            continue
-        for child in p.childNodes:
-            if child.nodeType == child.ELEMENT_NODE and child.tagName == "a:pPr":
-                return child.toxml()
-    return ""
+def _first_run_properties(body):
+    for paragraph in children(body, "a:p"):
+        for run in children(paragraph, "a:r"):
+            if any(_get_text(t) for t in children(run, "a:t")):
+                return next(iter(children(run, "a:rPr")), None)
+    return None
 
 
 def _get_old_text(txBody):
@@ -180,158 +161,74 @@ def _get_old_text(txBody):
     return " | ".join(parts)
 
 
-def _build_rPr_xml(fmt):
-    """Build an <a:rPr> XML string from a format dict."""
-    attrs = []
-    if "lang" in fmt:
-        attrs.append(f'lang="{fmt["lang"]}"')
-    else:
-        attrs.append('lang="en"')
-    if "size" in fmt:
-        attrs.append(f'sz="{fmt["size"]}"')
-    if fmt.get("bold"):
-        attrs.append('b="1"')
-    if fmt.get("italic"):
-        attrs.append('i="1"')
-
-    children = []
-
-    # Color
-    color = fmt.get("color", "")
-    if color.startswith("#"):
-        children.append(f'<a:solidFill><a:srgbClr val="{color[1:]}"/></a:solidFill>')
-    elif color:
-        children.append(f'<a:solidFill><a:schemeClr val="{color}"/></a:solidFill>')
-
-    # Font
-    if "font" in fmt:
-        children.append(f'<a:latin typeface="{fmt["font"]}"/>')
-
-    attrs_str = " ".join(attrs)
-    if children:
-        return f"<a:rPr {attrs_str}>{''.join(children)}</a:rPr>"
-    else:
-        return f"<a:rPr {attrs_str}/>"
+def _add(parent, tag, **attributes):
+    node = parent.ownerDocument.createElement("a:" + tag)
+    for key, value in attributes.items():
+        node.setAttribute(key, str(value))
+    parent.appendChild(node)
+    return node
 
 
-def _build_paragraph_xml(pPr_xml, runs, default_fmt):
-    """Build a complete <a:p> XML string.
+def _apply_format(props, overrides):
+    """Override only explicit settings, keeping theme colors, scripts and language intact."""
+    for key, attr in (("lang", "lang"), ("size", "sz")):
+        if key in overrides:
+            props.setAttribute(attr, str(overrides[key]))
+    for key, attr in (("bold", "b"), ("italic", "i")):
+        if key in overrides:
+            props.setAttribute(attr, "1" if overrides[key] else "0")
+    color = overrides.get("color")
+    if color:
+        for old in children(props, "a:noFill", "a:solidFill", "a:gradFill",
+                            "a:blipFill", "a:pattFill", "a:grpFill"):
+            props.removeChild(old)
+        fill = props.ownerDocument.createElement("a:solidFill")
+        following = next((n for n in props.childNodes
+                          if n.nodeType == n.ELEMENT_NODE and n.tagName != "a:ln"), None)
+        props.insertBefore(fill, following)
+        kind = "srgbClr" if color.startswith("#") else "schemeClr"
+        _add(fill, kind, val=color.removeprefix("#"))
+    if "font" in overrides:
+        latin = next(iter(children(props, "a:latin")), None)
+        if latin is None:
+            latin = props.ownerDocument.createElement("a:latin")
+            following = children(props, "a:ea", "a:cs", "a:sym", "a:hlinkClick",
+                                 "a:hlinkMouseOver", "a:rtl", "a:extLst")
+            props.insertBefore(latin, following[0] if following else None)
+        latin.setAttribute("typeface", overrides["font"])
 
-    Args:
-        pPr_xml: the <a:pPr ...> string to preserve (or empty)
-        runs: list of run dicts [{"text": "..."}, {"br": true}, ...]
-        default_fmt: default formatting dict (from template)
-    """
-    parts = ["<a:p>"]
 
-    if pPr_xml:
-        parts.append(f"            {pPr_xml}")
+def _replace_paragraphs(body, runs, template):
+    """Build text directly in the selected body and preserve paragraph properties."""
+    paragraphs = children(body, "a:p")
+    paragraph = body.ownerDocument.createElement("a:p")
+    if paragraphs:
+        for props in children(paragraphs[0], "a:pPr"):
+            paragraph.appendChild(props.cloneNode(deep=True))
 
     for run in runs:
         if run.get("br"):
-            parts.append('            <a:br><a:rPr lang="en"/></a:br>')
+            _add(paragraph, "br")
             continue
-
         text = run.get("text", "")
         if not text:
             continue
-
-        # Merge formatting: run overrides default
-        merged = dict(default_fmt)
-        for key in ("size", "color", "font", "bold", "italic", "lang"):
-            if key in run:
-                merged[key] = run[key]
-
-        rPr_xml = _build_rPr_xml(merged)
-
-        # Escape XML special chars in text
-        escaped = (
-            text.replace("&", "&amp;")
-            .replace("<", "&lt;")
-            .replace(">", "&gt;")
-            .replace('"', "&quot;")
-        )
-
-        space_attr = ""
-        if text.startswith(" ") or text.endswith(" "):
-            space_attr = ' xml:space="preserve"'
-
-        parts.append(f"            <a:r>{rPr_xml}<a:t{space_attr}>{escaped}</a:t></a:r>")
-
-    parts.append('            <a:endParaRPr lang="en"/>')
-    parts.append("          </a:p>")
-
-    return "\n".join(parts)
-
-
-def _replace_in_shape(raw: str, name: str, new_p_xml: str, autofit: bool) -> str | None:
-    """Replace <a:p> blocks in the named shape within the raw XML string.
-
-    Returns the modified raw string, or None if the replacement failed.
-    """
-    name_escaped = re.escape(name)
-
-    # Find the shape block containing this name
-    shape_pattern = re.compile(
-        r'(<p:sp\b[^>]*>.*?name="' + name_escaped + r'".*?</p:sp>)',
-        re.DOTALL,
-    )
-    shape_match = shape_pattern.search(raw)
-    if not shape_match:
-        return None
-
-    shape_xml = shape_match.group(1)
-    shape_start = shape_match.start()
-
-    # Find <p:txBody> within the shape
-    txbody_pattern = re.compile(r"(<p:txBody>)(.*?)(</p:txBody>)", re.DOTALL)
-    txbody_match = txbody_pattern.search(shape_xml)
-    if not txbody_match:
-        return None
-
-    txbody_content = txbody_match.group(2)
-
-    # Find all <a:p> blocks
-    p_blocks_pattern = re.compile(
-        r"(<a:p\b.*?</a:p>(?:\s*<a:p\b.*?</a:p>)*)",
-        re.DOTALL,
-    )
-    p_match = p_blocks_pattern.search(txbody_content)
-    if not p_match:
-        return None
-
-    old_p_section = p_match.group(1)
-
-    # Do the replacement
-    new_raw = raw[:shape_start] + raw[shape_start:].replace(old_p_section, new_p_xml, 1)
-
-    # Verify it actually changed
-    if new_raw == raw:
-        return None
-
-    # Inject autofit if requested
-    if autofit:
-        shape_section = new_raw[shape_start:]
-        # Remove existing autofit elements
-        for pat in (r"<a:normAutofit[^/]*/>", r"<a:spAutoFit[^/]*/>", r"<a:noAutofit[^/]*/>"):
-            shape_section = re.sub(pat, "", shape_section, count=1)
-        # Insert <a:normAutofit/>
-        bodypr_self = re.search(r"(<a:bodyPr\b[^>]*)/>", shape_section)
-        if bodypr_self:
-            shape_section = (
-                shape_section[: bodypr_self.start()]
-                + bodypr_self.group(1)
-                + "><a:normAutofit/></a:bodyPr>"
-                + shape_section[bodypr_self.end() :]
-            )
+        item = _add(paragraph, "r")
+        if template is not None:
+            props = item.appendChild(template.cloneNode(deep=True))
         else:
-            bodypr_open = re.search(r"(<a:bodyPr\b[^>]*>)", shape_section)
-            if bodypr_open:
-                pos = bodypr_open.end()
-                shape_section = shape_section[:pos] + "<a:normAutofit/>" + shape_section[pos:]
-        new_raw = new_raw[:shape_start] + shape_section
-
-    return new_raw
+            props = _add(item, "rPr")
+        _apply_format(props, run)
+        node = _add(item, "t")
+        if text.strip() != text:
+            node.setAttribute("xml:space", "preserve")
+        node.appendChild(body.ownerDocument.createTextNode(text))
+    if paragraphs:
+        for end in children(paragraphs[0], "a:endParaRPr"):
+            paragraph.appendChild(end.cloneNode(deep=True))
+    for old in paragraphs:
+        body.removeChild(old)
+    body.appendChild(paragraph)
 
 
 def replace_text_in_slide(
@@ -357,8 +254,7 @@ def replace_text_in_slide(
 
     Returns True if at least one replacement was made.
     """
-    raw = slide_path.read_text(encoding="utf-8")
-    dom = defusedxml.minidom.parseString(raw)
+    dom = defusedxml.minidom.parse(str(slide_path))
 
     # Find ALL matching shapes
     matches = _find_target_shapes(dom, ph_type=ph_type, match_text=match_text)
@@ -392,23 +288,18 @@ def replace_text_in_slide(
             new_text_preview += r["text"]
 
     replaced = 0
-    failed = 0
-    current_raw = raw
 
     for sp, name, found_ph in matches:
         # Get txBody for this shape
-        txBodies = sp.getElementsByTagName("p:txBody")
-        if not txBodies:
-            continue
+        txBodies = children(sp, "p:txBody")
+        if len(txBodies) != 1:
+            print(f"Error: No unique text body in shape [{name}]. No changes saved.", file=sys.stderr)
+            return False
         txBody = txBodies[0]
 
         old_text = _get_old_text(txBody)
-        default_fmt = _get_default_format(txBody)
-        pPr_xml = _get_pPr_xml(txBody)
-
-        # Build paragraph XML using THIS shape's formatting
-        new_p_xml = _build_paragraph_xml(pPr_xml, runs, default_fmt)
-
+        template = _first_run_properties(txBody)
+        default_fmt = _extract_run_format(template)
         ph_desc = f" ({found_ph})" if found_ph else ""
         print(f"Shape: [{name}]{ph_desc}")
         print(f'  old: "{old_text}"')
@@ -420,32 +311,14 @@ def replace_text_in_slide(
             replaced += 1
             continue
 
-        result = _replace_in_shape(current_raw, name, new_p_xml, autofit)
-        if result is None:
-            print(
-                f"  WARNING: replacement failed for shape [{name}] — text may be split across runs",
-                file=sys.stderr,
-            )
-            print(
-                "  TIP: use Edit tool on the XML directly to replace <a:t> content",
-                file=sys.stderr,
-            )
-            failed += 1
-        else:
-            current_raw = result
-            if autofit:
-                print("  autofit: enabled")
-            replaced += 1
+        _replace_paragraphs(txBody, runs, template)
+        if autofit and enable_autofit(sp):
+            print("  autofit: enabled")
+        replaced += 1
 
-    if not dry_run and replaced > 0:
-        slide_path.write_text(current_raw, encoding="utf-8")
-
-    # Summary
-    if replaced > 0:
+    if not dry_run and replaced:
+        save_slide(slide_path, dom)
         print(f"Updated: {slide_path.name} ({replaced} shape(s) replaced)")
-    if failed > 0:
-        print(f"WARNING: {failed} shape(s) failed — use Edit tool for manual XML replacement")
-
     return replaced > 0
 
 
@@ -469,7 +342,7 @@ if __name__ == "__main__":
         "--autofit",
         action="store_true",
         default=True,
-        help="Enable text auto-shrink to prevent overflow/overlap (default: on)",
+        help="Allow text to shrink inside its existing box (default: on)",
     )
     parser.add_argument(
         "--no-autofit",
@@ -495,6 +368,11 @@ if __name__ == "__main__":
     if args.runs:
         try:
             new_runs = json.loads(args.runs)
+            if not isinstance(new_runs, list) or not new_runs or not all(
+                isinstance(run, dict) and (run.get("br") or isinstance(run.get("text"), str))
+                for run in new_runs
+            ):
+                parser.error("Expected a nonempty list of text or line-break runs")
         except json.JSONDecodeError as e:
             print(f"Error: Invalid JSON in --runs: {e}", file=sys.stderr)
             sys.exit(1)

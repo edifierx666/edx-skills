@@ -1,0 +1,21 @@
+{
+  "skill": "edx-layout-blast-radius-guard",
+  "test_cases": [
+    {
+      "input": "下拉菜单被上层容器裁切，选项点不到。",
+      "should_trigger": true
+    },
+    {
+      "input": "卡片挤压后窄屏不能滚动。",
+      "should_trigger": true
+    },
+    {
+      "input": "按钮能点，请证明请求到底发没发。",
+      "should_trigger": false
+    },
+    {
+      "input": "这个组件的状态应放在哪里？",
+      "should_trigger": false
+    }
+  ]
+}

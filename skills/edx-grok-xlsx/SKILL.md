@@ -1,6 +1,6 @@
 ---
 name: edx-grok-xlsx
-description: Use this skill any time a spreadsheet file is the primary input or output. This means any task where the user wants to open, read, edit, or fix an existing .xlsx, .xlsm, .csv, or .tsv file (e.g., adding columns, computing formulas, formatting, charting, cleaning messy data); create a new spreadsheet from scratch or from other data sources; or convert between tabular file formats. Trigger especially when the user mentions 'Excel', 'spreadsheet', 'xlsx', 'workbook', or references a spreadsheet file by name or path — even casually (like 'the xlsx in my downloads') — and wants something done to it or produced from it. Also trigger for cleaning or restructuring messy tabular data files (malformed rows, misplaced headers, junk data) into proper spreadsheets. The deliverable must be a spreadsheet file. Do NOT trigger when the primary deliverable is a Word document, HTML report, standalone Python script, database pipeline, or Google Sheets API integration, even if tabular data is involved.
+description: "Read, analyze, clean, convert, create or edit spreadsheet data (.xlsx, .xlsm, .csv, .tsv), including formulas and formatting. Trigger for an actual spreadsheet task, not an incidental mention of Excel or a script-only deliverable."
 ---
 
 # Requirements for Outputs
@@ -70,7 +70,9 @@ A user may ask you to create, edit, or analyze the contents of an .xlsx file. Yo
 
 ## Important Requirements
 
-**LibreOffice Required for Formula Recalculation**: You can assume LibreOffice is installed for recalculating formula values using the `scripts/recalc.py` script. The script automatically configures LibreOffice on first run, including in sandboxed environments where Unix sockets are restricted (handled by `scripts/office/soffice.py`)
+Use a working copy for changes. Preserve existing macros in `.xlsm` files when loading and saving (e.g. `keep_vba=True` with openpyxl). Pure reading or analysis does not require a new spreadsheet. Locate scripts relative to the skill folder.
+
+Formula recalculation requires Python with `lxml` and a local LibreOffice installation. Check for `soffice`, `libreoffice` or the standard macOS app. When unavailable, keep formulas and report unverified results. Do not install a global macro or claim a successful recalculation.
 
 ## Reading and analyzing data
 
@@ -216,12 +218,12 @@ Example:
 python scripts/recalc.py output.xlsx 30
 ```
 
-The script:
-- Automatically sets up LibreOffice macro on first run
-- Recalculates all formulas in all sheets
-- Scans ALL cells for Excel errors (#REF!, #DIV/0!, etc.)
-- Returns JSON with detailed error locations and counts
-- Works on both Linux and macOS
+The script uses a cache-free copy and a temporary LibreOffice profile. It copies verified formula values back to the original workbook structure, keeping existing styles and macros. It supports ordinary worksheet formulas in `.xlsx` and `.xlsm`. Review external data, unsupported functions and array results separately.
+
+- Exit 0 and `status=success` mean all detected formula cells have results and no error cells were found. Workbooks without formulas are scanned locally.
+- Exit 1 and `error` indicate a failed or unverified operation, including a missing dependency, timeout or missing cache.
+- Exit 2 and `status=errors_found` report actual Excel error cells in `error_summary`. Plain text containing an error code is not a cell error.
+- Failures preserve the input workbook. Verify selected values and formula references after success before delivery.
 
 ## Formula Verification Checklist
 
@@ -230,7 +232,7 @@ Quick checks to ensure formulas work correctly:
 ### Essential Verification
 - [ ] **Test 2-3 sample references**: Verify they pull correct values before building full model
 - [ ] **Column mapping**: Confirm Excel columns match (e.g., column 64 = BL, not BK)
-- [ ] **Row offset**: Remember Excel rows are 1-indexed (DataFrame row 5 = Excel row 6)
+- [ ] **Row offset**: Account for one-based spreadsheet rows, the header and any configured start row
 
 ### Common Pitfalls
 - [ ] **NaN handling**: Check for null values with `pd.notna()`
@@ -249,10 +251,10 @@ Quick checks to ensure formulas work correctly:
 The script returns JSON with error details:
 ```json
 {
-  "status": "success",           // or "errors_found"
-  "total_errors": 0,              // Total error count
-  "total_formulas": 42,           // Number of formulas in file
-  "error_summary": {              // Only present if errors found
+  "status": "errors_found",
+  "total_errors": 2,
+  "total_formulas": 42,
+  "error_summary": {
     "#REF!": {
       "count": 2,
       "locations": ["Sheet1!B5", "Sheet1!C10"]

@@ -1,0 +1,25 @@
+{
+  "skill": "edx-editable-flow-closure",
+  "test_cases": [
+    {
+      "input": "旧的详情请求比新请求晚回来，页面展示错了客户。",
+      "should_trigger": true
+    },
+    {
+      "input": "这个抽屉保存失败后也关闭了。",
+      "should_trigger": true
+    },
+    {
+      "input": "昵称连续保存后刷新变回旧值。",
+      "should_trigger": true
+    },
+    {
+      "input": "只做静态原型，先不要接保存。",
+      "should_trigger": false
+    },
+    {
+      "input": "查一下新建按钮有没有真的绑定事件。",
+      "should_trigger": false
+    }
+  ]
+}

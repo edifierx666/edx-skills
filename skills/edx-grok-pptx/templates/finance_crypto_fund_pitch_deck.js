@@ -2,8 +2,8 @@ const pptxgen = require("pptxgenjs");
 const fs = require("fs");
 const path = require("path");
 
-const metrics = JSON.parse(fs.readFileSync("/home/assets/metrics.json", "utf8"));
-const treeRules = fs.readFileSync("/home/assets/tree_rules.txt", "utf8");
+const metrics = JSON.parse(fs.readFileSync("./assets/metrics.json", "utf8"));
+const treeRules = fs.readFileSync("./assets/tree_rules.txt", "utf8");
 
 const pres = new pptxgen();
 pres.layout = "LAYOUT_16x9";
@@ -84,7 +84,7 @@ addPageFooter(s2, 2);
 let s3 = pres.addSlide();
 s3.background = { color: C.darkBg };
 addSlideTitle(s3, "BITCOIN: A DECADE OF EXPONENTIAL GROWTH", "From $0.06 to $11,800, a 193,000x return multiple in one decade");
-s3.addImage({ path: "/home/assets/charts/01_btc_price.png", x: 0.3, y: 1.2, w: 9.4, h: 3.9 });
+s3.addImage({ path: "./assets/charts/01_btc_price.png", x: 0.3, y: 1.2, w: 9.4, h: 3.9 });
 s3.addText("193,292x", { x: 6.2, y: 3.4, w: 3.2, h: 0.6, fontSize: 36, fontFace: "Calibri", color: C.accent, bold: true, align: "right", valign: "middle", margin: 0 });
 s3.addText("TOTAL RETURN MULTIPLE", { x: 6.2, y: 3.95, w: 3.2, h: 0.3, fontSize: 12, fontFace: "Calibri", color: C.white, bold: true, align: "right", margin: 0 });
 s3.addText("Jul 2010 – Aug 2020", { x: 6.2, y: 4.25, w: 3.2, h: 0.25, fontSize: 10, fontFace: "Calibri", color: C.textSecondary, align: "right", margin: 0 });
@@ -122,7 +122,7 @@ addPageFooter(s4, 4);
 let s5 = pres.addSlide();
 s5.background = { color: C.darkBg };
 addSlideTitle(s5, "VOLATILITY: THE FUEL FOR TREND FOLLOWING", "PLACEHOLDER");
-s5.addImage({ path: "/home/assets/charts/06_volatility.png", x: 0.3, y: 1.2, w: 9.4, h: 3.1 });
+s5.addImage({ path: "./assets/charts/06_volatility.png", x: 0.3, y: 1.2, w: 9.4, h: 3.1 });
 // Big stat cards at bottom
 addCard(s5, 0.5, 4.35, 2.9, 0.8);
 s5.addShape(pres.shapes.RECTANGLE, { x: 0.5, y: 4.35, w: 2.9, h: 0.05, fill: { color: C.red } });
@@ -146,7 +146,7 @@ addPageFooter(s5, 5);
 let s6 = pres.addSlide();
 s6.background = { color: C.darkBg };
 addSlideTitle(s6, "MONTHLY RETURN SEASONALITY (2014-2020)", "Returns cluster in streaks, not random noise, confirming trend persistence across months");
-s6.addImage({ path: "/home/assets/charts/05_heatmap.png", x: 0.3, y: 1.15, w: 9.4, h: 3.9 });
+s6.addImage({ path: "./assets/charts/05_heatmap.png", x: 0.3, y: 1.15, w: 9.4, h: 3.9 });
 
 addPageFooter(s6, 6);
 
@@ -290,7 +290,7 @@ addPageFooter(s9, 9);
 let s10 = pres.addSlide();
 s10.background = { color: C.darkBg };
 addSlideTitle(s10, "STRATEGY PERFORMANCE vs BUY & HOLD", "7,671% total return vs 80% buy and hold with 96x outperformance");
-s10.addImage({ path: "/home/assets/charts/02_strategy_pl.png", x: 0.3, y: 1.15, w: 9.4, h: 2.95 });
+s10.addImage({ path: "./assets/charts/02_strategy_pl.png", x: 0.3, y: 1.15, w: 9.4, h: 2.95 });
 // Jumbo stats bar
 addCard(s10, 0.5, 4.15, 2.1, 0.95);
 s10.addShape(pres.shapes.RECTANGLE, { x: 0.5, y: 4.15, w: 2.1, h: 0.05, fill: { color: C.accent } });
@@ -318,7 +318,7 @@ addPageFooter(s10, 10);
 let s11 = pres.addSlide();
 s11.background = { color: C.darkBg };
 addSlideTitle(s11, "DRAWDOWN ANALYSIS: RISK MANAGEMENT IN ACTION", "PLACEHOLDER");
-s11.addImage({ path: "/home/assets/charts/03_drawdown.png", x: 0.3, y: 1.15, w: 9.4, h: 2.8 });
+s11.addImage({ path: "./assets/charts/03_drawdown.png", x: 0.3, y: 1.15, w: 9.4, h: 2.8 });
 
 addCard(s11, 0.5, 4.1, 4.3, 0.95);
 s11.addShape(pres.shapes.RECTANGLE, { x: 0.5, y: 4.1, w: 4.3, h: 0.05, fill: { color: C.accent } });
@@ -336,7 +336,7 @@ addPageFooter(s11, 11);
 let s12 = pres.addSlide();
 s12.background = { color: C.darkBg };
 addSlideTitle(s12, "ANNUAL PERFORMANCE BREAKDOWN", "Strategy positive every year while buy and hold lost 139% in 2018");
-s12.addImage({ path: "/home/assets/charts/09_yearly.png", x: 0.3, y: 1.1, w: 9.4, h: 3.9 });
+s12.addImage({ path: "./assets/charts/09_yearly.png", x: 0.3, y: 1.1, w: 9.4, h: 3.9 });
 
 addPageFooter(s12, 12);
 
@@ -344,7 +344,7 @@ addPageFooter(s12, 12);
 let s13 = pres.addSlide();
 s13.background = { color: C.darkBg };
 addSlideTitle(s13, "ROLLING SHARPE RATIO: CONSISTENCY OVER TIME", "Strategy Sharpe stays positive 90%+ of the time, 17x better than buy and hold");
-s13.addImage({ path: "/home/assets/charts/08_rolling_sharpe.png", x: 0.3, y: 1.15, w: 9.4, h: 2.95 });
+s13.addImage({ path: "./assets/charts/08_rolling_sharpe.png", x: 0.3, y: 1.15, w: 9.4, h: 2.95 });
 
 addCard(s13, 0.5, 4.2, 2.9, 0.9);
 s13.addShape(pres.shapes.RECTANGLE, { x: 0.5, y: 4.2, w: 2.9, h: 0.05, fill: { color: C.accent } });
@@ -425,6 +425,6 @@ comparisons.forEach((c, i) => {
 addPageFooter(s14, 14);
 
 // ===== SAVE =====
-pres.writeFile({ fileName: "/home/assets/BTC_Trend_Strategy_Fund.pptx" })
+pres.writeFile({ fileName: "BTC_Trend_Strategy_Fund.pptx" })
   .then(() => console.log("PPTX CREATED SUCCESSFULLY"))
   .catch(err => console.error("Error:", err));

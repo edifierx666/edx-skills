@@ -141,7 +141,7 @@ Declare the pages with `pdf_width`/`pdf_height` — these key names tell the fil
       "field_label": "Yes",
       "label_bounding_box": [260, 200, 280, 210],
       "entry_bounding_box": [285, 197, 292, 205],
-      "entry_text": {"text": "X"}
+      "entry_text": {"text": "X", "font_size": 7}
     }
   ]
 }
@@ -218,10 +218,14 @@ When extraction covered most fields but missed a few:
 Run this before every fill, regardless of route:
 
 ```bash
-python scripts/check_bounding_boxes.py fields.json
+python scripts/check_bounding_boxes.py fields.json --pdf input.pdf
 ```
 
-It flags overlapping boxes (which produce collided text) and entry boxes too short for their font size. Resolve every reported problem first.
+Supply the original PDF to verify page numbers, dimensions, boundaries, overlaps and font height in points. If checking pixel coordinates offline without the PDF, include the original page height in points as `page_height_pt` on each image page. Never compare pixel heights directly to point sizes. Omit the PDF only if its actual dimensions are already known.
+
+Only exit code 0 passes. Fix any reported error before filling. For rotated or cropped pages, normalize the page orientation and coordinate space first, then verify the final render.
+
+For a visual check, run `python scripts/create_validation_image.py 1 fields.json images_dir/page_1.png preview.png` with a full page image. Red marks entry areas and blue marks labels. The preview scales PDF points or image coordinates to the displayed resolution.
 
 ## 3. Fill
 

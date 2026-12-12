@@ -916,5 +916,5 @@ zoneSlide(
 }
 
 // ---------- write ----------
-pres.writeFile({ fileName: "/home/assets/AI_Driven_Trading_in_Fixed_Income.pptx" })
+pres.writeFile({ fileName: "AI_Driven_Trading_in_Fixed_Income.pptx" })
     .then(f => console.log("Wrote:", f));

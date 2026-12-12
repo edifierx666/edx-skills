@@ -1,0 +1,25 @@
+{
+  "skill": "edx-inline-code-annotation",
+  "test_cases": [
+    {
+      "input": "聊天里展示一段代码并标出陌生字段含义。",
+      "should_trigger": true
+    },
+    {
+      "input": "请在示例代码行尾标注关键状态和副作用。",
+      "should_trigger": true
+    },
+    {
+      "input": "解释这段示例的状态和副作用。",
+      "should_trigger": false
+    },
+    {
+      "input": "只给我干净代码，别加注释。",
+      "should_trigger": false
+    },
+    {
+      "input": "修改项目文件里的注释风格。",
+      "should_trigger": false
+    }
+  ]
+}

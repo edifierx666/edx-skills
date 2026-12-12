@@ -15,6 +15,7 @@ Usage:
 """
 
 import os
+import shutil
 import socket
 import subprocess
 import tempfile
@@ -32,9 +33,19 @@ def get_soffice_env() -> dict:
     return env
 
 
+def find_soffice() -> str:
+    for name in ("soffice", "libreoffice"):
+        executable = shutil.which(name)
+        if executable:
+            return executable
+    app = Path("/Applications/LibreOffice.app/Contents/MacOS/soffice")
+    if app.is_file() and os.access(app, os.X_OK):
+        return str(app)
+    raise FileNotFoundError("LibreOffice unavailable. Install LibreOffice or add soffice to PATH.")
+
+
 def run_soffice(args: list[str], **kwargs) -> subprocess.CompletedProcess:
-    env = get_soffice_env()
-    return subprocess.run(["soffice"] + args, env=env, **kwargs)
+    return subprocess.run([find_soffice(), *args], env=get_soffice_env(), **kwargs)
 
 
 _SHIM_SO = Path(tempfile.gettempdir()) / "lo_socket_shim.so"

@@ -24,14 +24,16 @@ Usage:
     # Show all shapes (even non-overlapping) for debugging
     python scripts/check_overlaps.py unpacked/ppt/slides/slide1.xml --verbose
 
-Exit code 0 = no issues, 1 = overlaps or overflows found (after fix attempt).
+Exit code 0 = no issues, 1 = unresolved layout issues, 2 = invalid input or failed check.
 """
 
-import re
 import sys
 from pathlib import Path
+from xml.parsers.expat import ExpatError
 
 import defusedxml.minidom
+from defusedxml.common import DefusedXmlException
+from slide_text import children, enable_autofit, save_slide
 
 EMU_PER_INCH = 914400
 
@@ -45,31 +47,25 @@ def _get_xfrm(element):
 
     Returns tuple of ints (EMU) or None if not found.
     """
-    for tag in ("p:spPr", "p:grpSpPr"):
-        for spPr in element.getElementsByTagName(tag):
-            for xfrm in spPr.getElementsByTagName("a:xfrm"):
-                off = xfrm.getElementsByTagName("a:off")
-                ext = xfrm.getElementsByTagName("a:ext")
-                if not off or not ext:
-                    continue
-                x = off[0].getAttribute("x")
-                y = off[0].getAttribute("y")
-                cx = ext[0].getAttribute("cx")
-                cy = ext[0].getAttribute("cy")
-                if x and y and cx and cy:
-                    return int(x), int(y), int(cx), int(cy)
-            break
-        break
+    for props in children(element, "p:spPr", "p:grpSpPr"):
+        for transform in children(props, "a:xfrm"):
+            offsets = children(transform, "a:off")
+            extents = children(transform, "a:ext")
+            if offsets and extents:
+                return (
+                    int(offsets[0].getAttribute("x")),
+                    int(offsets[0].getAttribute("y")),
+                    int(extents[0].getAttribute("cx")),
+                    int(extents[0].getAttribute("cy")),
+                )
     return None
 
 
 def _get_shape_name(element) -> str:
     """Extract shape name from <p:cNvPr name="...">."""
-    for tag in ("p:nvSpPr", "p:nvPicPr", "p:nvGrpSpPr"):
-        for nv in element.getElementsByTagName(tag):
-            for cNvPr in nv.getElementsByTagName("p:cNvPr"):
-                return cNvPr.getAttribute("name") or "(unnamed)"
-            break
+    for nv in children(element, "p:nvSpPr", "p:nvPicPr", "p:nvGrpSpPr"):
+        for props in children(nv, "p:cNvPr"):
+            return props.getAttribute("name") or "(unnamed)"
     return "(unnamed)"
 
 
@@ -113,68 +109,6 @@ def _overlap_area(box_a, box_b) -> int:
     return (ix2 - ix1) * (iy2 - iy1)
 
 
-def _enable_autofit_for_shapes(slide_path: Path, shape_names: set[str]) -> int:
-    """Enable <a:normAutofit/> on named shapes in a slide XML file.
-
-    For each named shape, finds its <a:bodyPr> and:
-    - Removes any existing autofit element (<a:spAutoFit/>, <a:noAutofit/>)
-    - Adds <a:normAutofit/> so PowerPoint auto-shrinks text to fit
-
-    Returns number of shapes modified.
-    """
-    raw = slide_path.read_text(encoding="utf-8")
-    modified = 0
-
-    for name in shape_names:
-        name_escaped = re.escape(name)
-        # Find the <p:sp> block containing this shape name
-        shape_pat = re.compile(
-            r'(<p:sp\b[^>]*>.*?name="' + name_escaped + r'".*?</p:sp>)',
-            re.DOTALL,
-        )
-        shape_match = shape_pat.search(raw)
-        if not shape_match:
-            continue
-
-        shape_xml = shape_match.group(1)
-        shape_start = shape_match.start()
-
-        # Check if shape has a <a:bodyPr>
-        bodypr_match = re.search(r"<a:bodyPr\b([^>]*)(/?)>", shape_xml)
-        if not bodypr_match:
-            continue
-
-        # Remove existing autofit elements within this shape's bodyPr area
-        new_shape = shape_xml
-        for pat in (r"<a:normAutofit[^/]*/>", r"<a:spAutoFit[^/]*/>", r"<a:noAutofit[^/]*/>"):
-            new_shape = re.sub(pat, "", new_shape, count=1)
-
-        # Insert <a:normAutofit/> inside <a:bodyPr>
-        bodypr_self = re.search(r"(<a:bodyPr\b[^>]*)(/?)>", new_shape)
-        if bodypr_self:
-            if bodypr_self.group(2) == "/":
-                # Self-closing: <a:bodyPr .../> → <a:bodyPr ...><a:normAutofit/></a:bodyPr>
-                new_shape = (
-                    new_shape[: bodypr_self.start()]
-                    + bodypr_self.group(1)
-                    + "><a:normAutofit/></a:bodyPr>"
-                    + new_shape[bodypr_self.end() :]
-                )
-            else:
-                # Open tag: <a:bodyPr ...> → <a:bodyPr ...><a:normAutofit/>
-                pos = bodypr_self.end()
-                new_shape = new_shape[:pos] + "<a:normAutofit/>" + new_shape[pos:]
-
-        if new_shape != shape_xml:
-            raw = raw[:shape_start] + new_shape + raw[shape_start + len(shape_xml) :]
-            modified += 1
-
-    if modified > 0:
-        slide_path.write_text(raw, encoding="utf-8")
-
-    return modified
-
-
 def _get_slide_size(unpacked_dir: Path) -> tuple[int, int] | None:
     """Read slide dimensions from presentation.xml → <p:sldSz cx="..." cy="..."/>.
 
@@ -190,8 +124,8 @@ def _get_slide_size(unpacked_dir: Path) -> tuple[int, int] | None:
             cy = sldSz.getAttribute("cy")
             if cx and cy:
                 return int(cx), int(cy)
-    except Exception:
-        pass
+    except (OSError, ValueError, ExpatError, DefusedXmlException) as error:
+        raise ValueError('Invalid slide dimensions or presentation XML') from error
     return None
 
 
@@ -210,6 +144,7 @@ def check_slide(
     threshold_pct: float = 10.0,
     verbose: bool = False,
     slide_size: tuple[int, int] | None = None,
+    fix: bool = False,
 ) -> dict:
     """Check a single slide for overlapping shapes and off-slide overflow.
 
@@ -223,7 +158,10 @@ def check_slide(
     """
     dom = defusedxml.minidom.parse(str(slide_path))
 
+    if not dom.getElementsByTagName("p:spTree"):
+        raise ValueError(f"{slide_path.name} contains no slide shape tree")
     # Collect top-level shapes from <p:spTree>
+    targets = set()
     shapes = []
     for spTree in dom.getElementsByTagName("p:spTree"):
         for child in spTree.childNodes:
@@ -248,6 +186,7 @@ def check_slide(
 
             shapes.append(
                 {
+                    "element": child,
                     "name": name,
                     "text": text,
                     "has_text": has_txt,
@@ -295,6 +234,8 @@ def check_slide(
             pct = (ov / smaller_area) * 100 if smaller_area > 0 else 0
 
             if pct >= threshold_pct:
+                if fix:
+                    targets.update(s["element"] for s in (a, b) if s["has_text"])
                 overlaps.append(
                     {
                         "shape_a": a["name"],
@@ -327,6 +268,8 @@ def check_slide(
                 clipped.append(f'bottom by {_emu_to_inches(bottom - slide_h):.2f}"')
 
             if clipped:
+                if fix:
+                    targets.add(s["element"])
                 overflows.append(
                     {
                         "shape": s["name"],
@@ -335,7 +278,10 @@ def check_slide(
                     }
                 )
 
-    return {"overlaps": overlaps, "overflows": overflows}
+    fixed = sum(enable_autofit(element) for element in targets)
+    if fixed:
+        save_slide(slide_path, dom)
+    return {"overlaps": overlaps, "overflows": overflows, "fixed": fixed}
 
 
 def _print_issues(slide_name: str, result: dict) -> int:
@@ -397,32 +343,22 @@ def check_all(
         return -1
 
     slide_size = _get_slide_size(unpacked_dir)
-    if verbose and slide_size:
+    if not slide_size or min(slide_size) <= 0:
+        print("Error: Missing or invalid slide dimensions", file=sys.stderr)
+        return -1
+    if verbose:
         sw, sh = slide_size
         print(f'Slide size: {_emu_to_inches(sw):.1f}"×{_emu_to_inches(sh):.1f}"')
 
     total = 0
     total_fixed = 0
     for slide_path in slide_files:
-        result = check_slide(slide_path, threshold_pct, verbose, slide_size=slide_size)
+        result = check_slide(slide_path, threshold_pct, verbose, slide_size=slide_size, fix=fix)
         count = _print_issues(slide_path.name, result)
 
-        if count and fix:
-            # Collect all text shape names involved in issues
-            shapes_to_fix: set[str] = set()
-            for ov in result["overlaps"]:
-                if ov["text_a"]:
-                    shapes_to_fix.add(ov["shape_a"])
-                if ov["text_b"]:
-                    shapes_to_fix.add(ov["shape_b"])
-            for of in result["overflows"]:
-                shapes_to_fix.add(of["shape"])
-
-            if shapes_to_fix:
-                fixed = _enable_autofit_for_shapes(slide_path, shapes_to_fix)
-                if fixed:
-                    print(f"  ✔ Applied normAutofit to {fixed} shape(s) in {slide_path.name}")
-                    total_fixed += fixed
+        if result["fixed"]:
+            total_fixed += result["fixed"]
+            print(f"  Applied normAutofit to {result['fixed']} shape(s) in {slide_path.name}")
 
         if count:
             total += count
@@ -477,36 +413,33 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     path = Path(args.path)
+    if not 0 <= args.threshold <= 100:
+        parser.error("Threshold must be between 0 and 100")
     if not path.exists():
         print(f"Error: {path} not found", file=sys.stderr)
-        sys.exit(1)
+        sys.exit(2)
 
-    if path.is_file() and path.suffix == ".xml":
-        # Single slide mode — try to find slide size from parent unpacked dir
-        unpacked_root = _find_unpacked_root(path)
-        slide_size = _get_slide_size(unpacked_root) if unpacked_root else None
-        result = check_slide(path, args.threshold, args.verbose, slide_size=slide_size)
-        count = _print_issues(path.name, result)
+    try:
+        if path.is_file() and path.suffix == ".xml":
+            # Single slide mode — try to find slide size from parent unpacked dir
+            unpacked_root = _find_unpacked_root(path)
+            slide_size = _get_slide_size(unpacked_root) if unpacked_root else None
+            if not slide_size:
+                print("Warning: Slide size unavailable. Only overlaps can be checked.", file=sys.stderr)
+            result = check_slide(path, args.threshold, args.verbose, slide_size=slide_size, fix=args.fix)
+            count = _print_issues(path.name, result)
 
-        if count and args.fix:
-            shapes_to_fix: set[str] = set()
-            for ov in result["overlaps"]:
-                if ov["text_a"]:
-                    shapes_to_fix.add(ov["shape_a"])
-                if ov["text_b"]:
-                    shapes_to_fix.add(ov["shape_b"])
-            for of in result["overflows"]:
-                shapes_to_fix.add(of["shape"])
-            if shapes_to_fix:
-                fixed = _enable_autofit_for_shapes(path, shapes_to_fix)
-                print(f"  ✔ Applied normAutofit to {fixed} shape(s)")
+            if result["fixed"]:
+                print(f"  Applied normAutofit to {result['fixed']} shape(s)")
 
-        if count == 0:
-            print(f"✓ {path.name}: no issues")
-        sys.exit(1 if count > 0 else 0)
-    elif path.is_dir():
-        count = check_all(path, args.threshold, args.verbose, fix=args.fix)
-        sys.exit(1 if count > 0 else 0)
-    else:
-        print(f"Error: {path} must be a directory or .xml file", file=sys.stderr)
-        sys.exit(1)
+            if count == 0:
+                print(f"✓ {path.name}: no issues")
+            sys.exit(1 if count > 0 else 0)
+        elif path.is_dir():
+            count = check_all(path, args.threshold, args.verbose, fix=args.fix)
+            sys.exit(2 if count < 0 else int(count > 0))
+        else:
+            print(f"Error: {path} must be a directory or .xml file", file=sys.stderr)
+            sys.exit(2)
+    except (OSError, ValueError, ExpatError, DefusedXmlException) as error:
+        parser.error(str(error))

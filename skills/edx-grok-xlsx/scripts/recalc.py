@@ -1,174 +1,189 @@
-"""
-Excel Formula Recalculation Script
-Recalculates all formulas in an Excel file using LibreOffice
-"""
+"""Recalculate an Excel workbook in isolation and publish only verified formula caches."""
 
+import argparse
 import json
-import os
-import platform
+import posixpath
+import shutil
 import subprocess
 import sys
+import tempfile
+from collections import defaultdict
 from pathlib import Path
+from zipfile import BadZipFile, ZipFile
 
-from office.soffice import get_soffice_env
-from openpyxl import load_workbook
+from office.soffice import run_soffice
 
-MACRO_DIR_MACOS = "~/Library/Application Support/LibreOffice/4/user/basic/Standard"
-MACRO_DIR_LINUX = "~/.config/libreoffice/4/user/basic/Standard"
-MACRO_FILENAME = "Module1.xba"
+try:
+    from lxml import etree
+except ImportError:
+    etree = None
 
-RECALCULATE_MACRO = """<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE script:module PUBLIC "-//OpenOffice.org//DTD OfficeDocument 1.0//EN" "module.dtd">
-<script:module xmlns:script="http://openoffice.org/2000/script" script:name="Module1" script:language="StarBasic">
-    Sub RecalculateAndSave()
-      ThisComponent.calculateAll()
-      ThisComponent.store()
-      ThisComponent.close(True)
-    End Sub
-</script:module>"""
+SHEET = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+REL_ID = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
 
 
-def has_gtimeout():
-    try:
-        subprocess.run(["gtimeout", "--version"], capture_output=True, timeout=1, check=False)
-        return True
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        return False
+def read_sheets(path):
+    """Match results by sheet name and cell address, independent of ZIP part numbering."""
+    sheets = {}
+    parser = etree.XMLParser(resolve_entities=False, no_network=True)
+    with ZipFile(path) as book:
+        rels = etree.fromstring(book.read("xl/_rels/workbook.xml.rels"), parser)
+        parts = {
+            rel.get("Id"): posixpath.normpath(posixpath.join("xl", rel.get("Target"))).lstrip("/")
+            for rel in rels
+            if rel.get("Type", "").endswith("/worksheet")
+        }
+        workbook = etree.fromstring(book.read("xl/workbook.xml"), parser)
+        for sheet in workbook.iter(SHEET + "sheet"):
+            part = parts.get(sheet.get(REL_ID))
+            if part:
+                sheets[sheet.get("name")] = (part, etree.fromstring(book.read(part), parser))
+    if not sheets:
+        raise ValueError("No supported worksheets found")
+    return sheets
 
 
-def setup_libreoffice_macro():
-    macro_dir = os.path.expanduser(
-        MACRO_DIR_MACOS if platform.system() == "Darwin" else MACRO_DIR_LINUX
+def write_copy(source, output, updates):
+    """Preserve original formulas, formats, VBA and unsupported parts outside the changed sheets."""
+    with ZipFile(source) as src, ZipFile(output, "w") as dst:
+        dst.comment = src.comment
+        for entry in src.infolist():
+            sheet = updates.get(entry.filename)
+            data = src.read(entry) if sheet is None else etree.tostring(sheet, encoding="UTF-8")
+            dst.writestr(entry, data)
+
+
+def summarize(sheets, total_formulas):
+    errors = defaultdict(list)
+    for name, (_, sheet) in sheets.items():
+        for cell in sheet.iter(SHEET + "c"):
+            if cell.get("t") == "e":
+                code = cell.findtext(SHEET + "v") or "unknown"
+                errors[code].append(f"{name}!{cell.get('r')}")
+    return {
+        "status": "errors_found" if errors else "success",
+        "total_formulas": total_formulas,
+        "total_errors": sum(map(len, errors.values())),
+        "error_summary": {
+            code: {"count": len(locations), "locations": locations[:20]}
+            for code, locations in errors.items()
+        },
+    }
+
+
+def calculate(source, work, timeout):
+    """Re-export a cache-free copy in a disposable profile. No user macros are installed."""
+    result_dir = work / "calculated"
+    result_dir.mkdir()
+    result = run_soffice(
+        [
+            "--headless",
+            "--norestore",
+            f"-env:UserInstallation={(work / 'profile').as_uri()}",
+            "--convert-to",
+            "xlsx",
+            "--outdir",
+            str(result_dir),
+            str(source),
+        ],
+        capture_output=True,
+        timeout=timeout,
     )
-    macro_file = os.path.join(macro_dir, MACRO_FILENAME)
+    if result.returncode == 124:
+        raise subprocess.TimeoutExpired("soffice", timeout)
+    if result.returncode:
+        raise ValueError(f"LibreOffice exited with code {result.returncode}")
+    output = result_dir / (source.stem + ".xlsx")
+    if not output.is_file():
+        raise ValueError("LibreOffice produced no recalculated file")
+    return read_sheets(output)
 
-    if os.path.exists(macro_file) and "RecalculateAndSave" in Path(macro_file).read_text():
-        return True
 
-    if not os.path.exists(macro_dir):
-        subprocess.run(
-            ["soffice", "--headless", "--terminate_after_init"],
-            capture_output=True,
-            timeout=10,
-            env=get_soffice_env(),
+def copy_results(calculated, formulas):
+    missing = set(formulas)
+    for name, (_, sheet) in calculated.items():
+        for cell in sheet.iter(SHEET + "c"):
+            key = name, cell.get("r")
+            if key not in missing or cell.find(SHEET + "f") is None:
+                continue
+            kind = cell.get("t", "n")
+            value = cell.find(SHEET + "v")
+            # An empty string is a valid formula result. An empty numeric cache isn't.
+            if (
+                kind not in {"n", "str", "e", "b", "d"}
+                or value is None
+                or (value.text is None and kind != "str")
+            ):
+                continue
+            target = formulas[key]
+            target.set("t", kind)
+            target.find(SHEET + "f").addnext(etree.Element(SHEET + "v"))
+            target.find(SHEET + "v").text = value.text
+            missing.remove(key)
+    if missing:
+        sheet, address = sorted(missing)[0]
+        raise ValueError(
+            f"Unverified formula results: {len(missing)} missing, first at {sheet}!{address}"
         )
-        os.makedirs(macro_dir, exist_ok=True)
-
-    try:
-        Path(macro_file).write_text(RECALCULATE_MACRO)
-        return True
-    except Exception:
-        return False
 
 
 def recalc(filename, timeout=30):
-    if not Path(filename).exists():
+    if etree is None:
+        return {"error": "Install the Python package lxml to read Excel worksheets"}
+    path = Path(filename).resolve()
+    if not path.is_file():
         return {"error": f"File {filename} does not exist"}
-
-    abs_path = str(Path(filename).absolute())
-
-    if not setup_libreoffice_macro():
-        return {"error": "Failed to setup LibreOffice macro"}
-
-    cmd = [
-        "soffice",
-        "--headless",
-        "--norestore",
-        "vnd.sun.star.script:Standard.Module1.RecalculateAndSave?language=Basic&location=application",
-        abs_path,
-    ]
-
-    if platform.system() == "Linux":
-        cmd = ["timeout", str(timeout)] + cmd
-    elif platform.system() == "Darwin" and has_gtimeout():
-        cmd = ["gtimeout", str(timeout)] + cmd
-
-    result = subprocess.run(cmd, capture_output=True, text=True, env=get_soffice_env())
-
-    if result.returncode != 0 and result.returncode != 124:
-        error_msg = result.stderr or "Unknown error during recalculation"
-        if "Module1" in error_msg or "RecalculateAndSave" not in error_msg:
-            return {"error": "LibreOffice macro not configured properly"}
-        return {"error": error_msg}
-
+    if path.suffix.lower() not in {".xlsx", ".xlsm"} or timeout <= 0:
+        return {"error": "Expected an .xlsx or .xlsm file and a positive timeout"}
     try:
-        wb = load_workbook(filename, data_only=True)
+        before = path.stat()
+        sheets = read_sheets(path)
+        formulas = {}
+        updates = {}
+        for name, (part, sheet) in sheets.items():
+            for cell in sheet.iter(SHEET + "c"):
+                if cell.find(SHEET + "f") is None:
+                    continue
+                formulas[name, cell.get("r")] = cell
+                updates[part] = sheet
+                cell.attrib.pop("t", None)
+                old = cell.find(SHEET + "v")
+                if old is not None:
+                    cell.remove(old)
 
-        excel_errors = [
-            "#VALUE!",
-            "#DIV/0!",
-            "#REF!",
-            "#NAME?",
-            "#NULL!",
-            "#NUM!",
-            "#N/A",
-        ]
-        error_details = {err: [] for err in excel_errors}
-        total_errors = 0
-
-        for sheet_name in wb.sheetnames:
-            ws = wb[sheet_name]
-            for row in ws.iter_rows():
-                for cell in row:
-                    if cell.value is not None and isinstance(cell.value, str):
-                        for err in excel_errors:
-                            if err in cell.value:
-                                location = f"{sheet_name}!{cell.coordinate}"
-                                error_details[err].append(location)
-                                total_errors += 1
-                                break
-
-        wb.close()
-
-        result = {
-            "status": "success" if total_errors == 0 else "errors_found",
-            "total_errors": total_errors,
-            "error_summary": {},
-        }
-
-        for err_type, locations in error_details.items():
-            if locations:
-                result["error_summary"][err_type] = {
-                    "count": len(locations),
-                    "locations": locations[:20],
-                }
-
-        wb_formulas = load_workbook(filename, data_only=False)
-        formula_count = 0
-        for sheet_name in wb_formulas.sheetnames:
-            ws = wb_formulas[sheet_name]
-            for row in ws.iter_rows():
-                for cell in row:
-                    if cell.value and isinstance(cell.value, str) and cell.value.startswith("="):
-                        formula_count += 1
-        wb_formulas.close()
-
-        result["total_formulas"] = formula_count
-
-        return result
-
-    except Exception as e:
-        return {"error": str(e)}
+        if not formulas:
+            return summarize(sheets, 0)
+        with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+            work = Path(tmp)
+            source = work / ("input" + path.suffix.lower())
+            write_copy(path, source, updates)
+            copy_results(calculate(source, work, timeout), formulas)
+            result = summarize(sheets, len(formulas))
+            if result["total_errors"]:
+                return result
+            staged = work / path.name
+            write_copy(path, staged, updates)
+            shutil.copymode(path, staged)
+            current = path.stat()
+            if current.st_ino != before.st_ino or current.st_mtime_ns != before.st_mtime_ns:
+                return {"error": "Workbook changed during recalculation. Original preserved."}
+            staged.replace(path)
+            return result
+    except subprocess.TimeoutExpired:
+        return {"error": f"LibreOffice timeout after {timeout}s. Original preserved."}
+    except (OSError, BadZipFile, KeyError, TypeError, ValueError, etree.XMLSyntaxError) as error:
+        return {"error": str(error)}
 
 
 def main():
-    if len(sys.argv) < 2:
-        print("Usage: python recalc.py <excel_file> [timeout_seconds]")
-        print("\nRecalculates all formulas in an Excel file using LibreOffice")
-        print("\nReturns JSON with error details:")
-        print("  - status: 'success' or 'errors_found'")
-        print("  - total_errors: Total number of Excel errors found")
-        print("  - total_formulas: Number of formulas in the file")
-        print("  - error_summary: Breakdown by error type with locations")
-        print("    - #VALUE!, #DIV/0!, #REF!, #NAME?, #NULL!, #NUM!, #N/A")
-        sys.exit(1)
-
-    filename = sys.argv[1]
-    timeout = int(sys.argv[2]) if len(sys.argv) > 2 else 30
-
-    result = recalc(filename, timeout)
-    print(json.dumps(result, indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("excel_file")
+    parser.add_argument("timeout_seconds", type=int, nargs="?", default=30)
+    args = parser.parse_args()
+    result = recalc(args.excel_file, args.timeout_seconds)
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 1 if "error" in result else 2 if result["total_errors"] else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

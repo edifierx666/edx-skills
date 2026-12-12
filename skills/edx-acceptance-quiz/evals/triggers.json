@@ -1,0 +1,21 @@
+{
+  "skill": "edx-acceptance-quiz",
+  "test_cases": [
+    {
+      "input": "出两道题考考我对这个改动的理解。",
+      "should_trigger": true
+    },
+    {
+      "input": "合并前帮我验收一下自己是否理解了这次重构。",
+      "should_trigger": true
+    },
+    {
+      "input": "帮我理解这次改动，简单解释即可。",
+      "should_trigger": false
+    },
+    {
+      "input": "验收一下搜索功能是否符合需求，不用考我。",
+      "should_trigger": false
+    }
+  ]
+}

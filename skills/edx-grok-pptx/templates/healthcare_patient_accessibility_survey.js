@@ -923,7 +923,7 @@ async function buildPresentation() {
   }
 
   // ── Write file ─────────────────────────────────────────────
-  const outPath = "/home/assets/Patient_Accessibility_Survey_Revised.pptx";
+  const outPath = "Patient_Accessibility_Survey_Revised.pptx";
   await pres.writeFile({ fileName: outPath });
   console.log("Presentation saved to:", outPath);
 }

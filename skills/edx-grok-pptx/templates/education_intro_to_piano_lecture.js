@@ -760,5 +760,5 @@ function addFooter(slide, color) {
 }
 
 // Write ----------------------------------------------
-pres.writeFile({ fileName: "/home/assets/Introduction_to_Piano.pptx" })
+pres.writeFile({ fileName: "Introduction_to_Piano.pptx" })
     .then(f => console.log("WROTE:", f));

@@ -1,0 +1,25 @@
+{
+  "skill": "edx-understanding-code-logic",
+  "test_cases": [
+    {
+      "input": "帮我理解这次改动，重点讲为什么变。",
+      "should_trigger": true
+    },
+    {
+      "input": "接口里的时间范围到底怎么拼出来的？",
+      "should_trigger": true
+    },
+    {
+      "input": "解释这段示例的状态和副作用。",
+      "should_trigger": true
+    },
+    {
+      "input": "只证明这个函数有没有入口。",
+      "should_trigger": false
+    },
+    {
+      "input": "出题考我能不能理解这次改动。",
+      "should_trigger": false
+    }
+  ]
+}

@@ -6,7 +6,7 @@ Usage:
 
 The first argument can be either:
 - An unpacked directory containing the Office document XML files
-- A packed Office file (.docx/.pptx/.xlsx) which will be unpacked to a temp directory
+- A packed Office file (.docx/.dotx/.pptx) which will be unpacked to a temp directory
 
 Auto-repair fixes:
 - paraId/durableId values that exceed OOXML limits
@@ -19,6 +19,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from helpers.word_types import MANIFEST, WORD_TYPES, word_manifest
 from validators import DOCXSchemaValidator, PPTXSchemaValidator, RedliningValidator
 
 
@@ -26,13 +27,13 @@ def main():
     parser = argparse.ArgumentParser(description="Validate Office document XML files")
     parser.add_argument(
         "path",
-        help="Path to unpacked directory or packed Office file (.docx/.pptx/.xlsx)",
+        help="Path to unpacked directory or packed Office file (.docx/.dotx/.pptx)",
     )
     parser.add_argument(
         "--original",
         required=False,
         default=None,
-        help="Path to original file (.docx/.pptx/.xlsx). If omitted, all XSD errors are reported and redlining validation is skipped.",
+        help="Path to original file (.docx/.dotx/.pptx). If omitted, all XSD errors are reported and redlining validation is skipped.",
     )
     parser.add_argument(
         "-v",
@@ -53,32 +54,40 @@ def main():
     args = parser.parse_args()
 
     path = Path(args.path)
-    assert path.exists(), f"Error: {path} does not exist"
+    original_file = Path(args.original) if args.original else None
+    if original_file and (
+        not original_file.is_file() or original_file.suffix.lower() not in {*WORD_TYPES, ".pptx"}
+    ):
+        parser.error("Expected a .docx, .dotx or .pptx original file")
+    if not path.exists():
+        parser.error(f"File not found: {path}")
 
-    original_file = None
-    if args.original:
-        original_file = Path(args.original)
-        assert original_file.is_file(), f"Error: {original_file} is not a file"
-        assert original_file.suffix.lower() in [".docx", ".pptx", ".xlsx"], (
-            f"Error: {original_file} must be a .docx, .pptx, or .xlsx file"
-        )
-
-    file_extension = (original_file or path).suffix.lower()
-    assert file_extension in [".docx", ".pptx", ".xlsx"], (
-        f"Error: Cannot determine file type from {path}. Use --original or provide a .docx/.pptx/.xlsx file."
-    )
-
-    if path.is_file() and path.suffix.lower() in [".docx", ".pptx", ".xlsx"]:
-        temp_dir = tempfile.mkdtemp()
-        with zipfile.ZipFile(path, "r") as zf:
-            zf.extractall(temp_dir)
-        unpacked_dir = Path(temp_dir)
+    if path.is_file():
+        file_extension = path.suffix.lower()
+        if file_extension not in {*WORD_TYPES, ".pptx"}:
+            parser.error("Expected a .docx, .dotx or .pptx file")
+        with tempfile.TemporaryDirectory() as work:
+            try:
+                with zipfile.ZipFile(path) as package:
+                    package.extractall(work)
+            except zipfile.BadZipFile:
+                parser.error("Invalid Office package")
+            validate(Path(work), file_extension, original_file, args)
+    elif path.is_dir() and original_file:
+        validate(path, original_file.suffix.lower(), original_file, args)
     else:
-        assert path.is_dir(), f"Error: {path} is not a directory or Office file"
-        unpacked_dir = path
+        parser.error("Use --original to identify the type of an unpacked directory")
+
+
+def validate(unpacked_dir, file_extension, original_file, args):
+    if file_extension in WORD_TYPES:
+        try:
+            word_manifest((unpacked_dir / MANIFEST).read_bytes(), file_extension)
+        except (OSError, ValueError) as error:
+            sys.exit(f"Error: {error}")
 
     match file_extension:
-        case ".docx":
+        case ".docx" | ".dotx":
             validators = [
                 DOCXSchemaValidator(unpacked_dir, original_file, verbose=args.verbose),
             ]

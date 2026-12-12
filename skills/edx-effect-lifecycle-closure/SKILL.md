@@ -37,7 +37,7 @@ Trigger phrases include:
 
 - 第一性问题是“这个 effect 到底会不会执行” → 先走 `edx-reachable-flow-audit`；本 skill 只在确认会执行后检查“执行之后能不能收回来”
 - 副作用放哪一层是组件设计问题 → `edx-business-component-boundary`；本 skill 不管归属，只管“放在哪都必须配对清理”
-- 旧响应覆盖新数据是时序问题 → `edx-editable-flow-closure`；但“组件卸载后回调仍然执行”属于本 skill 的清理缺口
+- 旧响应覆盖新数据按编辑保存技能（`edx-editable-flow-closure`）的「只读请求乱序」处理；但“组件卸载后回调仍然执行”属于本 skill 的清理缺口
 - 数据回来后的 loading / error / empty / 残缺四态渲染 → `edx-async-state-completeness`；本 skill 只管副作用能否收回，不管渲染态
 
 ## Core Rule
@@ -57,7 +57,7 @@ Trigger phrases include:
 | 注册 | 必须配对的清理 |
 | --- | --- |
 | `setTimeout` / `setInterval` | `clearTimeout` / `clearInterval`，句柄必须留存 |
-| `addEventListener` | `removeEventListener`，且必须是**同一个函数引用** |
+| `addEventListener` | `removeEventListener` 必须匹配同一监听对象、事件类型、回调引用及捕获选项（`capture`）。也可使用注册时绑定的中止信号统一清理 |
 | WebSocket / SSE / 消息订阅 | `close` / `unsubscribe`，含错误分支中的关闭 |
 | `IntersectionObserver` / `ResizeObserver` / `MutationObserver` | `disconnect` / `unobserve` |
 | 轮询循环（递归 setTimeout / interval） | 停止标记或句柄清除，且页面隐藏时暂停策略要显式决策 |
@@ -71,7 +71,7 @@ Trigger phrases include:
 
 - `useEffect` 内注册的副作用，**必须**在返回的 cleanup 函数中清理
 - 依赖数组变化会先执行 cleanup 再重建——利用这一点做“先清后建”，而不是在 effect 体内自己判断去重
-- 事件处理函数如需稳定引用，用 `useCallback` 或 ref 保存，确保 remove 时拿到的是注册时的同一个引用
+- 清理时使用注册那一刻的目标对象与处理函数。可在副作用作用域内保存引用，避免组件引用在清理前指向新节点
 - 异步回调更新状态前，检查卸载标记或使用 AbortController
 
 ### Vue
@@ -96,7 +96,7 @@ Trigger phrases include:
 ## Red Lines
 
 - 严禁注册定时器 / 监听器 / 订阅而不保存清理所需的句柄或引用
-- 严禁 `removeEventListener` 传入与注册时不同的函数引用（等于没移除）
+- 手动移除时不要换用新的箭头函数、不同的监听对象、事件类型或捕获选项
 - 严禁 `useEffect` 里有注册动作却不返回 cleanup 函数
 - 严禁异步回调不经卸载检查直接 setState / 更新已销毁的实例
 - 严禁轮询只写启动逻辑，不写停止条件
@@ -117,7 +117,7 @@ Trigger phrases include:
 发送前检查：
 
 - 是否每个注册点都有配对的清理点，且写在同一视野内
-- removeEventListener 的函数引用是否与注册时一致
+- 事件解绑时的对象、类型、回调和捕获选项是否一致，或注册使用的中止信号是否已触发。自动单次监听也需考虑事件尚未发生就卸载的情况
 - 依赖变化时是否先清后建，防住重复注册
 - 异步回调是否检查了卸载标记或使用了 AbortController
 - 轮询是否有明确的停止条件

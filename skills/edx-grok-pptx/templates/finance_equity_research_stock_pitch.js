@@ -1076,6 +1076,6 @@ buildSlide7();
 buildSlide8();
 buildSlide9();
 
-pres.writeFile({ fileName: "/home/assets/PYPL-Investment-Memo.pptx" })
+pres.writeFile({ fileName: "PYPL-Investment-Memo.pptx" })
     .then((fn) => console.log("Wrote:", fn))
     .catch((e) => { console.error(e); process.exit(1); });

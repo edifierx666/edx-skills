@@ -1,0 +1,15 @@
+{
+  "skill_name": "edx-change-impact-closure",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "分页默认条数和重试等待秒数都是 10，改分页时要把两个 10 统一吗？",
+      "expected_output": "独立规则可独立变更。",
+      "files": [],
+      "expectations": [
+        "避免创建把两者耦合起来的公共常量。",
+        "检查分页的真实消费者，不改重试等待。"
+      ]
+    }
+  ]
+}

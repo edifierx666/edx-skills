@@ -1,0 +1,21 @@
+{
+  "skill": "edx-unknowns-quadrant",
+  "test_cases": [
+    {
+      "input": "这个改造我还有什么没想到的？",
+      "should_trigger": true
+    },
+    {
+      "input": "请按四象限列出迁移风险，给证据。",
+      "should_trigger": true
+    },
+    {
+      "input": "教我怎么写一个按钮。",
+      "should_trigger": false
+    },
+    {
+      "input": "只检查这个弹窗有哪些交互遗漏。",
+      "should_trigger": false
+    }
+  ]
+}

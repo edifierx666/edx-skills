@@ -1,0 +1,21 @@
+{
+  "skill": "edx-business-component-boundary",
+  "test_cases": [
+    {
+      "input": "这两个兄弟组件的筛选条件由谁管理好？",
+      "should_trigger": true
+    },
+    {
+      "input": "这个页面的列表组件有必要抽成通用组件吗？",
+      "should_trigger": true
+    },
+    {
+      "input": "帮忙把表单保存提示补齐。",
+      "should_trigger": false
+    },
+    {
+      "input": "组件卸载后定时器没停。",
+      "should_trigger": false
+    }
+  ]
+}

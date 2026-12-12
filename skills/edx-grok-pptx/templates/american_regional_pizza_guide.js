@@ -1,7 +1,10 @@
 // Pizza.pptx replica — pptxgenjs recreation
-// Run: node pizza.js   (requires `npm install pptxgenjs`)
 
+// This standalone template needs pptxgenjs, jszip and sharp.
 const pptxgen = require("pptxgenjs");
+const JSZip = require("jszip");
+const sharp = require("sharp");
+const fs = require("node:fs/promises");
 
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE"; // 13.3 x 7.5 default — we override below
@@ -579,4 +582,21 @@ citySlide({
 }
 
 // ---------- Write ----------
-pres.writeFile({ fileName: "Pizza.pptx" }).then(f => console.log("Wrote:", f));
+// Keep the SVG originals and provide valid PNG previews for older viewers.
+// In Node.js, PptxGenJS may put the SVG bytes in both image parts.
+async function savePresentation(fileName) {
+  const zip = await JSZip.loadAsync(await pres.write({ outputType: "nodebuffer" }));
+  for (const part of zip.file(/^ppt\/media\/.*\.png$/i)) {
+    const data = await part.async("nodebuffer");
+    if (data.subarray(0, 256).toString().includes("<svg")) {
+      zip.file(part.name, await sharp(data, { density: 144 }).png().toBuffer());
+    }
+  }
+  await fs.writeFile(fileName, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
+  console.log("Wrote:", fileName);
+}
+
+savePresentation("Pizza.pptx").catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

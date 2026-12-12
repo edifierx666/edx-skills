@@ -668,6 +668,6 @@ function addChrome(slide, { topLabel, page, section }) {
 }
 
 // ---------- write file ----------
-pres.writeFile({ fileName: "/home/assets/Chemistry.pptx" }).then((f) => {
+pres.writeFile({ fileName: "Chemistry.pptx" }).then((f) => {
   console.log("Wrote", f);
 });

@@ -577,7 +577,7 @@ async function build() {
     s14.addShape(pres.shapes.RECTANGLE, { x: i * 2, y: 5.58, w: 2, h: 0.045, fill: { color: c } });
   });
 
-  await pres.writeFile({ fileName: "/home/assets/Q1_Performance_Review.pptx" });
+  await pres.writeFile({ fileName: "Q1_Performance_Review.pptx" });
   console.log("Executive deck built.");
 }
 build().catch(console.error);

@@ -67,7 +67,8 @@
     "accent_elements": "thin horizontal dividers, gold-toned data bars and lines, circular diagrams, and subtle drop-shadow cards",
     "mood": "academic professional",
     "stem": "ai_llm_technical_history",
-    "n_pages": 11
+    "n_pages": 11,
+    "reference_only": "Four illustrations are missing"
   },
   {
     "color_scheme": "neutral grey and off-white base with navy text, accented by safety orange and electric blue",
@@ -87,7 +88,8 @@
     "accent_elements": "rectangular color blocks, thick vertical and horizontal line dividers, circular icons, and orange call-out badges",
     "mood": "modern startup",
     "stem": "ai_sports_media_partnership_pitch",
-    "n_pages": 10
+    "n_pages": 10,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "white background with terracotta, peach, and sand accents",
@@ -97,7 +99,8 @@
     "accent_elements": "translucent overlapping circles, geometric blocks, thin wavy lines, and large-scale data typography",
     "mood": "modern startup",
     "stem": "ai_startup_series_a_pitch_deck",
-    "n_pages": 10
+    "n_pages": 10,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "cream background with tomato red, golden yellow, and charcoal black accents",
@@ -127,7 +130,8 @@
     "accent_elements": "thin horizontal line dividers, minimalist botanical line illustrations, flat vector product icons, and generous whitespace",
     "mood": "luxury/premium",
     "stem": "apothecary_brand_introduction",
-    "n_pages": 8
+    "n_pages": 8,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "cream background with a multi-color palette of navy, terracotta, ochre, and forest green",
@@ -137,7 +141,8 @@
     "accent_elements": "tilted 'handwritten' style text callouts, thin horizontal dividers, large Roman numeral overlays, and a multi-color stripe footer",
     "mood": "academic professional",
     "stem": "art_gallery_exhibition_presentation",
-    "n_pages": 18
+    "n_pages": 18,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "dark charcoal and cream with tan/bronze accents",
@@ -157,7 +162,7 @@
     "accent_elements": "thick red horizontal dividers, color-coded data blocks, circular numbered callouts, and light grey card borders",
     "mood": "corporate formal",
     "stem": "automotive_board_strategy_review",
-    "n_pages": 13
+    "n_pages": 15
   },
   {
     "color_scheme": "cream and dark charcoal with terracotta red and ochre accents",
@@ -227,7 +232,8 @@
     "accent_elements": "teal 'key takeaway' footer bars, amber callout boxes and icons, circular icon badges, and color-coded pipeline bars",
     "mood": "modern startup / clinical biotech",
     "stem": "biotech_series_b_pitch_deck",
-    "n_pages": 15
+    "n_pages": 15,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "dark navy, soft lavender-pink, and pale ice blue with forest green and plum accents",
@@ -237,7 +243,8 @@
     "accent_elements": "rectangular content cards, full-width image headers, thin horizontal dividers, and circular petri dish imagery",
     "mood": "modern startup / biotech professional",
     "stem": "biotech_startup_pitch_deck",
-    "n_pages": 10
+    "n_pages": 10,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "warm cream and terracotta with muted earth tones (sage, mustard, and chocolate brown)",
@@ -247,7 +254,8 @@
     "accent_elements": "hand-drawn style line illustrations, thin horizontal dividers, page numbering in the bottom right, and small botanical line icons in corners",
     "mood": "modern startup meets cozy academic; warm, inviting, and artisanal",
     "stem": "cafe_concept_vision_pitch_deck",
-    "n_pages": 8
+    "n_pages": 8,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "warm beige background with slate blue, burnt orange, and forest green accents",
@@ -267,7 +275,8 @@
     "accent_elements": "thin horizontal and vertical dividers, terracotta circular bullet points, outlined content cards, and minimalist data tables",
     "mood": "modern startup meets professional academic; clean, trustworthy, and sophisticated",
     "stem": "childcare_operator_partnership_pitch",
-    "n_pages": 9
+    "n_pages": 9,
+    "reference_only": "Requires the missing img_b64.js image module"
   },
   {
     "color_scheme": "deep forest green and warm cream with sage green accents",
@@ -277,7 +286,8 @@
     "accent_elements": "thin horizontal and vertical dividers, concentric circle line art, rounded card containers, and small circular status indicators",
     "mood": "modern startup meets organic premium",
     "stem": "coffee_franchise_prospectus",
-    "n_pages": 9
+    "n_pages": 9,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "warm beige and forest green with terracotta accents",
@@ -297,7 +307,8 @@
     "accent_elements": "small burgundy square bullets, thin horizontal dividers, circular flat icons, and simple progress bars",
     "mood": "academic professional",
     "stem": "college_sports_policy_briefing",
-    "n_pages": 10
+    "n_pages": 10,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "cream background with charcoal text and burnt orange accents",
@@ -347,7 +358,8 @@
     "accent_elements": "rounded content cards, thin vertical color-coded bars, flat vector icons, and horizontal timeline dividers",
     "mood": "modern fintech",
     "stem": "crypto_portfolio_management",
-    "n_pages": 13
+    "n_pages": 13,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "cream background with ochre orange, charcoal, and deep red accents",
@@ -387,7 +399,8 @@
     "accent_elements": "thin horizontal and vertical dividers, minimalist line charts, small circular data points, and grid-based layout frames",
     "mood": "academic professional",
     "stem": "economic_consulting_prospectus",
-    "n_pages": 8
+    "n_pages": 8,
+    "reference_only": "Replace incomplete embedded image data"
   },
   {
     "color_scheme": "vibrant yellow, black, and off-white with occasional red accents",
@@ -447,7 +460,8 @@
     "accent_elements": "minimalist flat icons, thin gold horizontal dividers with star/diamond ornaments, Roman numeral pagination, and fine-line circular frames",
     "mood": "academic professional",
     "stem": "education_literature_canterbury_tales",
-    "n_pages": 8
+    "n_pages": 8,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "dark navy, cream, and coral with mustard yellow accents",
@@ -487,7 +501,8 @@
     "accent_elements": "rounded card borders, flat vector illustrations, thin line dividers, and circular data callouts",
     "mood": "modern startup",
     "stem": "education_water_polo_basics",
-    "n_pages": 8
+    "n_pages": 8,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "dark charcoal and deep brown backgrounds with vibrant orange and teal accents",
@@ -527,7 +542,8 @@
     "accent_elements": "Technical HUD elements, thin red dividers, progress bars, coordinate markers, and 'classified' stamp graphics",
     "mood": "modern startup",
     "stem": "entertainment_film_pitch_deck",
-    "n_pages": 8
+    "n_pages": 8,
+    "reference_only": "Replace incomplete embedded image data"
   },
   {
     "color_scheme": "dark navy, slate blue, and brick red with forest green and light grey accents",
@@ -557,7 +573,8 @@
     "accent_elements": "L-shaped corner brackets, thin horizontal dividers, celestial concentric circles, and technical UI-inspired data labels",
     "mood": "modern cinematic sci-fi, sophisticated, atmospheric, and technical",
     "stem": "feature_film_pitch_deck",
-    "n_pages": 8
+    "n_pages": 8,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "dark charcoal and white with gold and tan accents",
@@ -597,7 +614,8 @@
     "accent_elements": "thin blue horizontal dividers, vertical blue accent bars, dark grey content cards, and color-coded table cells",
     "mood": "modern startup meets financial professional",
     "stem": "finance_cockroach_portfolio_strategy",
-    "n_pages": 12
+    "n_pages": 12,
+    "reference_only": "Slide 6 needs a waterfall chart image"
   },
   {
     "color_scheme": "dark navy background with neon green, electric blue, and coral red accents",
@@ -607,7 +625,8 @@
     "accent_elements": "thick horizontal color bars, vertical status indicators, semi-transparent data containers, and color-coded data labels",
     "mood": "modern fintech / quantitative trading",
     "stem": "finance_crypto_fund_pitch_deck",
-    "n_pages": 14
+    "n_pages": 14,
+    "reference_only": "Requires unbundled data files"
   },
   {
     "color_scheme": "dark charcoal background with gold and white text, plus green and red data indicators",
@@ -637,7 +656,8 @@
     "accent_elements": "large organic circles, rounded rectangles, thin gold wireframe circles, and small dot patterns",
     "mood": "modern startup meets luxury/premium",
     "stem": "finance_employee_excellence_awards",
-    "n_pages": 10
+    "n_pages": 10,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "dark mode with red, white, and slate blue accents",
@@ -647,7 +667,8 @@
     "accent_elements": "vertical red line dividers, rounded rectangular callout boxes, circular icons, and thin dashed line connectors",
     "mood": "corporate formal / investment professional",
     "stem": "finance_equity_investment_analysis",
-    "n_pages": 12
+    "n_pages": 12,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "dark navy and white with vibrant accents of emerald green, royal blue, and coral",
@@ -717,7 +738,8 @@
     "accent_elements": "thin gold horizontal dividers, gold vertical callout bars, diamond-shaped bullet points, and bordered content cards",
     "mood": "luxury/premium corporate",
     "stem": "finance_ifrs_us_gaap_training",
-    "n_pages": 13
+    "n_pages": 13,
+    "reference_only": "Requires unbundled data files"
   },
   {
     "color_scheme": "dark charcoal background with burnt orange and off-white accents",
@@ -807,7 +829,8 @@
     "accent_elements": "thin horizontal dividers, geometric wireframe icons, color-coded data blocks, and small square bullet points",
     "mood": "luxury/premium corporate",
     "stem": "finance_rwa_tokenization_pitch",
-    "n_pages": 8
+    "n_pages": 8,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "dark charcoal background with peach/apricot accents and muted grey secondary tones",
@@ -817,7 +840,8 @@
     "accent_elements": "four-pointed star icons, thin horizontal dividers, subtle card borders, and color-coded data bars",
     "mood": "luxury/premium venture capital, sophisticated, institutional yet modern",
     "stem": "finance_spv_pre_ipo_pitch",
-    "n_pages": 14
+    "n_pages": 14,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "Deep charcoal and olive-grey backgrounds with cream and muted gold accents",
@@ -867,7 +891,8 @@
     "accent_elements": "vertical color-coded bars, rounded data cards with subtle drop shadows, flat UI icons, and thin horizontal dividers",
     "mood": "modern startup meets corporate performance",
     "stem": "fitness_franchise_qbr_performance",
-    "n_pages": 14
+    "n_pages": 14,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "High-contrast black, vibrant safety orange, and off-white with occasional deep brown accents",
@@ -907,7 +932,8 @@
     "accent_elements": "stylized floral illustrations, thin line dividers, circular badges, and card-style layouts with subtle drop shadows",
     "mood": "boutique/artisanal, charming, nostalgic, and sophisticated",
     "stem": "flower_shop_company_profile",
-    "n_pages": 8
+    "n_pages": 8,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "warm earth tones including cream, butter yellow, ochre, and chocolate brown",
@@ -917,7 +943,8 @@
     "accent_elements": "flat vector illustrations of bakery items, thin horizontal line dividers, pill-shaped buttons, and botanical wheat sketches",
     "mood": "artisanal, cozy, and rustic-modern",
     "stem": "food_beverage_bakery_brand_profile",
-    "n_pages": 8
+    "n_pages": 8,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "dark slate navy and warm cream with ochre/gold accents",
@@ -947,7 +974,8 @@
     "accent_elements": "thick slanted bars for section breaks, thin horizontal dividers, high-contrast color blocks for emphasis, and minimalist data visualizations",
     "mood": "modern startup",
     "stem": "future_mobility_trends_keynote",
-    "n_pages": 18
+    "n_pages": 18,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "deep space navy background with pastel pink, gold, and lavender accents",
@@ -997,7 +1025,8 @@
     "accent_elements": "thin horizontal dividers, flat vector illustrations, color-coded progress bars, and subtle bordered content cards",
     "mood": "modern startup with an artisanal/craft aesthetic",
     "stem": "gelateria_seed_pitch_deck",
-    "n_pages": 8
+    "n_pages": 8,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "white and navy blue with royal blue accents and occasional orange highlights",
@@ -1007,7 +1036,8 @@
     "accent_elements": "thin horizontal blue dividers, rounded light-blue card blocks, circular step badges, and thin gray leader lines for map annotations",
     "mood": "modern startup / technical educational",
     "stem": "geospatial_data_analysis_training",
-    "n_pages": 15
+    "n_pages": 15,
+    "reference_only": "Requires local map datasets and illustrations"
   },
   {
     "color_scheme": "cream background with forest green, tomato red, and mustard yellow accents",
@@ -1037,7 +1067,8 @@
     "accent_elements": "vertical gold bar dividers, rounded content cards, thin horizontal line separators, and circular icon badges",
     "mood": "corporate formal",
     "stem": "healthcare_ma_pitch_deck",
-    "n_pages": 14
+    "n_pages": 14,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "dark teal and white base with a multi-color data palette including emerald green, coral red, mustard yellow, and light blue",
@@ -1047,7 +1078,8 @@
     "accent_elements": "rounded white cards with subtle drop shadows, vertical color-coded status bars, flat UI icons, and thin horizontal dividers",
     "mood": "corporate formal and clinical/medical",
     "stem": "healthcare_nursing_performance_review",
-    "n_pages": 10
+    "n_pages": 10,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "dark navy background with cyan and coral accents",
@@ -1077,7 +1109,8 @@
     "accent_elements": "rounded light-lavender content cards, circular flat icons, thin purple vertical dividers, and checkmark/bullet list badges",
     "mood": "modern startup / clinical friendly",
     "stem": "healthcare_promis57_patient_guide",
-    "n_pages": 20
+    "n_pages": 20,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "white background with navy text and emerald green accents, supported by a secondary palette of blue, yellow, and red for data visualization",
@@ -1097,7 +1130,8 @@
     "accent_elements": "thin line icons, vertical color-coded dividers, rounded rectangular borders, and stylized anatomical line art",
     "mood": "clinical/medical professional",
     "stem": "healthcare_tb_testing_clinical_training",
-    "n_pages": 20
+    "n_pages": 20,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "dark charcoal background with mint green, teal, and amber accents",
@@ -1187,7 +1221,8 @@
     "accent_elements": "thin gold horizontal dividers, gold script ampersands, monospaced labels, and framed image containers",
     "mood": "luxury/premium jazz lounge",
     "stem": "jazz_bar_concept_pitch",
-    "n_pages": 9
+    "n_pages": 9,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "cream background with sage green, muted terracotta, and charcoal accents",
@@ -1197,7 +1232,8 @@
     "accent_elements": "thin horizontal dividers, small circular bullet points, wide-spaced uppercase labels, and large numerical callouts",
     "mood": "modern startup meets clinical/educational; calm, professional, and empathetic",
     "stem": "k12_literacy_tutoring_pitch",
-    "n_pages": 12
+    "n_pages": 12,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "dark navy, cream, and mustard yellow with red and blue primary accents",
@@ -1207,7 +1243,8 @@
     "accent_elements": "flat line-art illustrations, thick borders, circular badges, and large geometric shapes inspired by the South Korean flag",
     "mood": "modern startup meets traditional martial arts; energetic, approachable, and youth-oriented",
     "stem": "kids_taekwondo_marketing",
-    "n_pages": 10
+    "n_pages": 10,
+    "reference_only": "Replace incomplete embedded image data"
   },
   {
     "color_scheme": "dark navy and off-white backgrounds with gold, teal, and muted red accents",
@@ -1247,7 +1284,8 @@
     "accent_elements": "thin horizontal line dividers, outlined content boxes, small-caps metadata labels, and subtle page numbering",
     "mood": "editorial storytelling, sophisticated, historical yet modern, warm and grounded",
     "stem": "local_city_history_overview",
-    "n_pages": 10
+    "n_pages": 10,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "cream and dark chocolate with terracotta and ochre accents",
@@ -1267,7 +1305,8 @@
     "accent_elements": "L-shaped corner brackets, thin horizontal dividers, Roman numeral markers, and 3D rendered sculptural objects",
     "mood": "luxury/premium",
     "stem": "luxury_design_brand_story",
-    "n_pages": 8
+    "n_pages": 8,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "warm cream and deep espresso with terracotta orange accents",
@@ -1287,7 +1326,8 @@
     "accent_elements": "vertical taupe sidebar with a curved 'sail' edge, thin horizontal dividers, minimalist wave icon, and wide-spaced all-caps subheaders",
     "mood": "luxury/premium",
     "stem": "luxury_hospitality_brand_guidelines",
-    "n_pages": 20
+    "n_pages": 20,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "warm beige and off-white with charcoal black text and deep charcoal backgrounds",
@@ -1327,7 +1367,8 @@
     "accent_elements": "thin vertical color-coded bars, rectangular content cards with colored top borders, circular timeline nodes, and shaded 'bottom line' callout boxes",
     "mood": "academic professional",
     "stem": "mba_financial_crisis_lecture",
-    "n_pages": 13
+    "n_pages": 13,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "warm cream background with terracotta orange and soft gold accents",
@@ -1377,7 +1418,8 @@
     "accent_elements": "thin gold horizontal dividers, color-coded data tables, simple flat icons, and circular donut charts",
     "mood": "corporate formal",
     "stem": "municipal_water_infrastructure_proposal",
-    "n_pages": 13
+    "n_pages": 13,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "high-contrast neon: hot pink, electric lime, and vibrant orange against deep black and off-white",
@@ -1447,7 +1489,8 @@
     "accent_elements": "thin horizontal dividers, technical line diagrams, circular badges, and wide-spaced uppercase sub-headers",
     "mood": "luxury/premium editorial",
     "stem": "paragliding_school_prospectus",
-    "n_pages": 8
+    "n_pages": 8,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "dark forest green and cream with terracotta and sage accents",
@@ -1457,7 +1500,8 @@
     "accent_elements": "thin horizontal line dividers, small circular status indicators, monospaced page numbering, and high-quality architectural/nature photography",
     "mood": "modern startup meets premium service; sophisticated, trustworthy, and clean",
     "stem": "pest_control_company_overview",
-    "n_pages": 10
+    "n_pages": 10,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "cream background with deep navy and slate blue accents",
@@ -1477,7 +1521,8 @@
     "accent_elements": "thin horizontal line dividers, large Roman numeral section markers, minimalist grid-based photo galleries, and subtle page numbering",
     "mood": "luxury/premium",
     "stem": "photography_studio_portfolio",
-    "n_pages": 8
+    "n_pages": 8,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "dark navy and white with bright blue and teal accents",
@@ -1517,7 +1562,8 @@
     "accent_elements": "thin horizontal dividers, hairline borders, subtle data point circles, and wide-letter-spaced subheaders",
     "mood": "luxury/premium investment professional",
     "stem": "real_estate_fund_investment_briefing",
-    "n_pages": 10
+    "n_pages": 10,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "dark forest green background with terracotta, sage, and cream accents",
@@ -1537,7 +1583,8 @@
     "accent_elements": "horizontal color-coded bars, light blue 'Key Takeaway' callout boxes, simple line icons, and data-driven maps/charts",
     "mood": "modern startup / professional real estate",
     "stem": "real_estate_market_overview",
-    "n_pages": 10
+    "n_pages": 10,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "cream and charcoal with muted gold accents",
@@ -1547,7 +1594,8 @@
     "accent_elements": "thin horizontal dividers, diamond logo icon, outlined photo placeholders, and minimalist data visualizations",
     "mood": "luxury/premium real estate",
     "stem": "real_estate_neighborhood_buyer_guide",
-    "n_pages": 8
+    "n_pages": 8,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "cream, charcoal black, and vibrant orange accents",
@@ -1557,7 +1605,8 @@
     "accent_elements": "flat 2D and isometric line-art illustrations, numbered square badges, thin horizontal dividers, and ticket-style rounded borders",
     "mood": "modern startup",
     "stem": "real_estate_self_storage_community_pitch",
-    "n_pages": 10
+    "n_pages": 10,
+    "reference_only": "Replace incomplete embedded image data"
   },
   {
     "color_scheme": "dark navy and cream with ochre accents",
@@ -1577,7 +1626,8 @@
     "accent_elements": "minimalist line-art illustrations, thin horizontal dividers, concentric circle motifs, and color-coded data blocks",
     "mood": "modern artisanal, rustic-minimalist, authentic hospitality",
     "stem": "restaurant_concept_pitch_deck",
-    "n_pages": 9
+    "n_pages": 9,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "Aegean blue and bone white with ochre, olive, and terracotta accents",
@@ -1587,7 +1637,8 @@
     "accent_elements": "Flat vector illustrations, thin horizontal dividers, color-blocked character icons, and minimalist geometric shapes",
     "mood": "modern startup meets Mediterranean artisanal",
     "stem": "restaurant_concept_vision_deck",
-    "n_pages": 8
+    "n_pages": 8,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "Forest green, cream, and terracotta rust with gold accents",
@@ -1597,7 +1648,8 @@
     "accent_elements": "Thin horizontal line dividers, circular icon badges, and flat vector food illustrations",
     "mood": "modern artisanal kitchen",
     "stem": "restaurant_culinary_profile",
-    "n_pages": 10
+    "n_pages": 10,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "earthy palette with cream background, terracotta orange, forest green, and golden yellow accents",
@@ -1627,7 +1679,8 @@
     "accent_elements": "flat line-art illustrations, thin horizontal dividers, Roman numeral numbering, circular logo badges, and wide-tracked header text",
     "mood": "cozy/literary boutique",
     "stem": "retail_bookstore_profile",
-    "n_pages": 8
+    "n_pages": 8,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "cream background with sage green and charcoal grey accents",
@@ -1637,7 +1690,8 @@
     "accent_elements": "hand-drawn botanical illustrations, thin horizontal dividers, and minimalist line-art icons",
     "mood": "luxury/premium",
     "stem": "retail_florist_business_profile",
-    "n_pages": 8
+    "n_pages": 8,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "dark forest green background with cream and muted gold text",
@@ -1657,7 +1711,8 @@
     "accent_elements": "rounded rectangular badges, circular image masks, thin line dividers, and oversized quotation marks",
     "mood": "modern startup / playful boutique",
     "stem": "retail_product_catalog_overview",
-    "n_pages": 10
+    "n_pages": 10,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "warm beige and charcoal with terracotta red and amber accents",
@@ -1677,7 +1732,8 @@
     "accent_elements": "thin horizontal rules, diamond bullet points, circular line-art badges, and monospaced data labels",
     "mood": "luxury/premium editorial",
     "stem": "scuba_dive_operator_prospectus",
-    "n_pages": 8
+    "n_pages": 8,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "dark teal and cream with coral orange accents",
@@ -1687,7 +1743,8 @@
     "accent_elements": "thin coral horizontal dividers, small square bullet points, breadcrumb navigation in the header, and coral-colored text highlights",
     "mood": "modern technical editorial",
     "stem": "seaborn_data_visualization_training",
-    "n_pages": 17
+    "n_pages": 17,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "charcoal black and off-white cream with vibrant orange accents",
@@ -1747,7 +1804,8 @@
     "accent_elements": "thin black horizontal and vertical dividers, rectangular color blocks, outlined button badges, and ticket-inspired header/footer layouts",
     "mood": "modern startup meets vintage athletic",
     "stem": "sports_marketing_promo_calendar",
-    "n_pages": 19
+    "n_pages": 19,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "forest green and cream with gold accents",
@@ -1797,7 +1855,8 @@
     "accent_elements": "thin gold horizontal dividers, gold-bordered content cards, and justified text blocks",
     "mood": "luxury/premium historical epic",
     "stem": "tv_series_pitch_deck",
-    "n_pages": 19
+    "n_pages": 19,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "dark navy background with lime green and bright blue accents",
@@ -1807,7 +1866,8 @@
     "accent_elements": "lime green horizontal bars, thin grey line dividers, semi-transparent content blocks, and data visualization progress bars",
     "mood": "academic professional",
     "stem": "university_giving_day_fundraising",
-    "n_pages": 11
+    "n_pages": 11,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "forest green and cream with gold and slate grey accents",
@@ -1817,7 +1877,8 @@
     "accent_elements": "thin horizontal dividers, gold star ratings, small Roman numeral labels, and rectangular content cards",
     "mood": "luxury/premium boutique",
     "stem": "urban_landscaping_service_proposal",
-    "n_pages": 12
+    "n_pages": 12,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "parchment cream background with charcoal text and deep brick red accents",
@@ -1867,7 +1928,8 @@
     "accent_elements": "thin horizontal dividers, flat vector illustrations of retro hardware, color-blocked grid layouts, and small-caps metadata labels",
     "mood": "modern startup with a retro-tech / nostalgic aesthetic",
     "stem": "vintage_computer_cafe_pitch_deck",
-    "n_pages": 10
+    "n_pages": 10,
+    "reference_only": "Replace incomplete embedded image data"
   },
   {
     "color_scheme": "deep navy and charcoal with ochre and cream accents",
@@ -1877,7 +1939,8 @@
     "accent_elements": "thin technical line dividers, geometric icons in square frames, topographic-style map overlays, and circular badges",
     "mood": "modern startup / premium lifestyle",
     "stem": "wakeboarding_coaching_prospectus",
-    "n_pages": 8
+    "n_pages": 8,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "Deep charcoal and black background with vibrant violet and teal accents",
@@ -1897,7 +1960,8 @@
     "accent_elements": "thin gold vertical and horizontal dividers, color-coded content blocks, gold circular timeline nodes, and semi-transparent card overlays",
     "mood": "modern startup",
     "stem": "wellness_startup_seed_pitch_deck",
-    "n_pages": 14
+    "n_pages": 14,
+    "reference_only": "Requires unbundled local assets"
   },
   {
     "color_scheme": "deep burgundy and cream with gold and muted earth-tone accents",

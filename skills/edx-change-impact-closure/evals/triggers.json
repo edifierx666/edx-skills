@@ -1,0 +1,21 @@
+{
+  "skill": "edx-change-impact-closure",
+  "test_cases": [
+    {
+      "input": "重命名共享状态的字段，检查受影响的调用方。",
+      "should_trigger": true
+    },
+    {
+      "input": "公共方法的参数要改，哪些地方需要同步？",
+      "should_trigger": true
+    },
+    {
+      "input": "这个函数会执行吗？",
+      "should_trigger": false
+    },
+    {
+      "input": "只改一个没有外部引用的局部变量名。",
+      "should_trigger": false
+    }
+  ]
+}

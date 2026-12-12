@@ -1,0 +1,21 @@
+{
+  "skill": "edx-grok-pdf",
+  "test_cases": [
+    {
+      "input": "有一份扫描表单，帮我在 PDF 上对齐填字。",
+      "should_trigger": true
+    },
+    {
+      "input": "抽取 PDF 表格的文字。",
+      "should_trigger": true
+    },
+    {
+      "input": "只处理 Word 模板。",
+      "should_trigger": false
+    },
+    {
+      "input": "调整页面上的 PDF 下载按钮颜色。",
+      "should_trigger": false
+    }
+  ]
+}

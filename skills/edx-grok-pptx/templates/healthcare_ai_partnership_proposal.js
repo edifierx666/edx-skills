@@ -456,7 +456,7 @@ async function main() {
   s11.addText("abridge.com  |  partnership@abridge.com", { x: 0, y: 4.85, w: 10, h: 0.3, fontSize: 11, fontFace: "Calibri", color: BLK, bold: true, align: "center", margin: 0 });
   addFooter(s11);
 
-  await pres.writeFile({ fileName: "/home/assets/Abridge_Houston_Methodist.pptx" });
+  await pres.writeFile({ fileName: "Abridge_Houston_Methodist.pptx" });
   console.log("Done!");
 }
 main().catch(console.error);

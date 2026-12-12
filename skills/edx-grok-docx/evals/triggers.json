@@ -1,0 +1,21 @@
+{
+  "skill": "edx-grok-docx",
+  "test_cases": [
+    {
+      "input": "把这份 Word 模板填好并保留页眉页脚。",
+      "should_trigger": true
+    },
+    {
+      "input": "接受文档中的全部修订，输出新 docx。",
+      "should_trigger": true
+    },
+    {
+      "input": "帮我读一下这个函数的文档注释。",
+      "should_trigger": false
+    },
+    {
+      "input": "把扫描版 PDF 提取成纯文本。",
+      "should_trigger": false
+    }
+  ]
+}

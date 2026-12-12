@@ -1,4 +1,4 @@
-"""Pack a directory into a DOCX, PPTX, or XLSX file.
+"""Pack a directory into a DOCX, DOTX, PPTX, or XLSX file.
 
 Validates with auto-repair, condenses XML formatting, and creates the Office file.
 
@@ -18,6 +18,7 @@ import zipfile
 from pathlib import Path
 
 import defusedxml.minidom
+from helpers.word_types import MANIFEST, WORD_TYPES, word_manifest
 from validators import DOCXSchemaValidator, PPTXSchemaValidator, RedliningValidator
 
 
@@ -35,31 +36,42 @@ def pack(
     if not input_dir.is_dir():
         return None, f"Error: {input_dir} is not a directory"
 
-    if suffix not in {".docx", ".pptx", ".xlsx"}:
-        return None, f"Error: {output_file} must be a .docx, .pptx, or .xlsx file"
+    if suffix not in {*WORD_TYPES, ".pptx", ".xlsx"}:
+        return None, f"Error: {output_file} must be a .docx, .dotx, .pptx, or .xlsx file"
 
     if validate and original_file:
         original_path = Path(original_file)
-        if original_path.exists():
-            success, output = _run_validation(input_dir, original_path, suffix, infer_author_func)
-            if output:
-                print(output)
-            if not success:
-                return None, f"Error: Validation failed for {input_dir}"
+        if not original_path.is_file():
+            return None, f"Error: Original file not found: {original_path}"
+        success, output = _run_validation(input_dir, original_path, suffix, infer_author_func)
+        if output:
+            print(output)
+        if not success:
+            return None, f"Error: Validation failed for {input_dir}"
 
     with tempfile.TemporaryDirectory() as temp_dir:
         temp_content_dir = Path(temp_dir) / "content"
         shutil.copytree(input_dir, temp_content_dir)
+
+        if suffix in WORD_TYPES:
+            manifest = temp_content_dir / MANIFEST
+            try:
+                manifest.write_bytes(word_manifest(manifest.read_bytes(), suffix, convert=True))
+            except (OSError, ValueError) as error:
+                return None, f"Error: {error}"
 
         for pattern in ["*.xml", "*.rels"]:
             for xml_file in temp_content_dir.rglob(pattern):
                 _condense_xml(xml_file)
 
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        with zipfile.ZipFile(output_path, "w", zipfile.ZIP_DEFLATED) as zf:
-            for f in temp_content_dir.rglob("*"):
-                if f.is_file():
-                    zf.write(f, f.relative_to(temp_content_dir))
+        with tempfile.TemporaryDirectory(dir=output_path.parent) as staging:
+            staged = Path(staging) / "packed.zip"
+            with zipfile.ZipFile(staged, "w", zipfile.ZIP_DEFLATED) as zf:
+                for f in temp_content_dir.rglob("*"):
+                    if f.is_file():
+                        zf.write(f, f.relative_to(temp_content_dir))
+            staged.replace(output_path)
 
     return None, f"Successfully packed {input_dir} to {output_file}"
 
@@ -73,7 +85,7 @@ def _run_validation(
     output_lines = []
     validators = []
 
-    if suffix == ".docx":
+    if suffix in WORD_TYPES:
         author = "Grok"
         if infer_author_func:
             try:
@@ -127,9 +139,9 @@ def _condense_xml(xml_file: Path) -> None:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Pack a directory into a DOCX, PPTX, or XLSX file")
+    parser = argparse.ArgumentParser(description="Pack a directory into a DOCX, DOTX, PPTX, or XLSX file")
     parser.add_argument("input_directory", help="Unpacked Office document directory")
-    parser.add_argument("output_file", help="Output Office file (.docx/.pptx/.xlsx)")
+    parser.add_argument("output_file", help="Output Office file (.docx/.dotx/.pptx/.xlsx)")
     parser.add_argument(
         "--original",
         help="Original file for validation comparison",
@@ -151,5 +163,5 @@ if __name__ == "__main__":
     )
     print(message)
 
-    if "Error" in message:
+    if message.startswith("Error"):
         sys.exit(1)

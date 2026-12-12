@@ -448,14 +448,17 @@ if __name__ == "__main__":
     show_sections = "--sections" in sys.argv
     show_media = "--media" in sys.argv
     args = [a for a in sys.argv[1:] if not a.startswith("-")]
+    if not args:
+        sys.exit("Missing Word file or unpacked directory")
     path = Path(args[0])
 
+    import shutil
     import subprocess
     import tempfile
 
     # Auto-detect: if given a file, unpack to temp dir and inspect that
     cleanup_tmp = None
-    if path.is_file() and path.suffix.lower() in (".docx", ".dotx", ".doc", ".dotm"):
+    if path.is_file() and path.suffix.lower() in (".docx", ".dotx"):
         cleanup_tmp = tempfile.mkdtemp(prefix="inspect_doc_")
         script_dir = Path(__file__).resolve().parent
         unpack_script = script_dir / "office" / "unpack.py"
@@ -465,7 +468,8 @@ if __name__ == "__main__":
             text=True,
         )
         if result.returncode != 0:
-            print(f"Error unpacking {path}: {result.stderr[:200]}", file=sys.stderr)
+            shutil.rmtree(cleanup_tmp, ignore_errors=True)
+            print(f"Error unpacking {path}: {(result.stderr or result.stdout)[:200]}", file=sys.stderr)
             sys.exit(1)
         path = Path(cleanup_tmp)
     elif path.is_file():
@@ -479,11 +483,9 @@ if __name__ == "__main__":
         print(f"Error: {path} not found", file=sys.stderr)
         sys.exit(1)
 
-    if not (path / "word").is_dir():
-        print(f"Error: {path}/word/ not found — is this an unpacked docx?", file=sys.stderr)
-        sys.exit(1)
-
     try:
+        if not (path / "word/document.xml").is_file():
+            sys.exit(f"Error: No Word document found in {path}")
         print(inspect_page_setup(path))
         print(inspect_theme(path))
         print(inspect_styles(path))
@@ -494,6 +496,4 @@ if __name__ == "__main__":
             print(inspect_media(path))
     finally:
         if cleanup_tmp:
-            import shutil
-
             shutil.rmtree(cleanup_tmp, ignore_errors=True)

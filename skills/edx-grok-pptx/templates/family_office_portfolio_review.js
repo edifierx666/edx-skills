@@ -961,7 +961,7 @@ async function main() {
   s12.addShape(pres.shapes.RECTANGLE, { x: 1.9, y: 5.15, w: 0.4, h: 0.03, fill: { color: C.red } });
 
   // Write file
-  await pres.writeFile({ fileName: "/home/assets/ABC_Family_Office_Portfolio_Review.pptx" });
+  await pres.writeFile({ fileName: "ABC_Family_Office_Portfolio_Review.pptx" });
   console.log("Done!");
 }
 

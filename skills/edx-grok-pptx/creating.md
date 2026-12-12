@@ -1,47 +1,22 @@
 # Creating Presentations from Scratch
 
-Use this workflow ONLY when no template `.pptx` file is provided.
-If a `.pptx` template exists, use [editing.md](editing.md) instead.
+Use this workflow when the user wants a new deck. For an actual template edit, see [editing.md](editing.md).
 
----
+## Starting from a local example
 
-## Pre-installed Templates (Preferred)
+The search script resolves the catalog beside this skill. The examples below use paths relative to the skill root. For generation, copy the chosen JS file to a fresh task folder, then run it there with local Node dependencies.
 
-PREFER starting from a pre-built `.js` template file. These encode
-professional layouts, font choices, and color palettes.
+```bash
+python3 scripts/search_templates.py 极简 商务 --color 白色
+python3 scripts/search_templates.py --typography serif --limit 10
+python3 scripts/search_templates.py minimalist --mood corporate --density data-heavy
+python3 scripts/search_templates.py --mood academic --no-shuffle
+```
 
-1. **Search** the template taxonomy for the best visual match.
-   The file `/root/.grok/skills/pptx/template_taxonomy.json` describes every template's `color_scheme`, `typography`, `visual_density`, `background`, `accent_elements`, `mood`, and `n_pages`.
-   **Do NOT `cat` the entire file** — it is too large. Do NOT use `grep`, `jq`, or write your own search script. Always use the provided search script:
-   ```bash
-   # Keyword search (searches across all fields including template name)
-   python3 /root/.grok/skills/pptx/scripts/search_templates.py white luxury
-   python3 /root/.grok/skills/pptx/scripts/search_templates.py brown aesthetic elegant
+Use the returned `stem` to find `templates/<stem>.js`. Compare visual traits and page types, then replace sample content and set the output name. Results default to examples that can generate a file using their declared dependencies. The `--include-reference` flag also returns designs with missing inputs. A nonempty `reference_only` field explains what must be supplied. Use those files for layout inspiration only until the dependencies are restored.
 
-   # Field-specific filters
-   python3 /root/.grok/skills/pptx/scripts/search_templates.py --typography serif
-   python3 /root/.grok/skills/pptx/scripts/search_templates.py --color white red
+Before executing a copy, inspect its imports, file reads, output locations and postprocessing. Ensure `pptxgenjs` and any extra packages are resolvable from the working folder. A template can require local images, additional JS packages, ZIP tools or LibreOffice. If there is no suitable example, create the deck with the API guide below.
 
-   # Combine keywords with field filters
-   python3 /root/.grok/skills/pptx/scripts/search_templates.py minimalist --mood corporate --density data-heavy
-
-   # Show more results
-   python3 /root/.grok/skills/pptx/scripts/search_templates.py --mood academic --limit 10
-   ```
-   Positional arguments are keywords searched across all fields (name, color, mood, typography, etc.). Field flags (`--mood`, `--color`, `--density`, `--typography`, `--background`, `--accent`) narrow to specific attributes. Keywords and flags can be combined. Results are ranked by relevance and randomized within the same rank to prevent alphabetical bias.
-   Derive search terms from the user's request (topic, audience, tone, color preferences) and run one or more filtered queries. Review the returned entries and pick the best match.
-   **Important:** Do NOT pick a template just because it appears first -- evaluate all candidates by their visual attributes and choose the best fit regardless of order.
-2. **Choose** the template whose visual attributes best match the desired presentation style (see "Template Visual Attributes" below).
-3. **Copy** it to your working directory:
-   ```bash
-   cp /root/.grok/skills/pptx/templates/<chosen_template>.js /home/workdir/presentation.js
-   ```
-4. **Edit** the copied file to adapt content, titles, data, and colors.
-   Preserve the template's overall structure, fonts, and layout style.
-5. **Run** the script to generate the `.pptx`:
-   ```bash
-   cd /home/workdir && node presentation.js
-   ```
 ## Template Visual Attributes
 
 **Important: Do not pick a template only based on its name or the topic of its pre-filled content.** Many templates are highly versatile and can be used for completely different topics. Instead, select the template whose **visual design** best matches the desired presentation style. Consider:
@@ -54,7 +29,7 @@ professional layouts, font choices, and color palettes.
 ### Important Rules
 
 - **DO NOT** use `python-pptx` or any Python-based PPTX library for creation.
-- **DO NOT** write a PPTX generation script from scratch without checking templates first.
+- Search the local examples when they can improve the requested design.
 - Always use the PptxGenJS `.js` templates or the PptxGenJS API described below.
 
 ---
@@ -296,7 +271,7 @@ slide.addImage({
 
 ### Icon Libraries
 
-Install: `npm install -g react-icons react react-dom sharp`
+Install: `npm install react-icons react react-dom sharp`
 
 Popular icon sets in react-icons:
 - `react-icons/fa` - Font Awesome

@@ -705,5 +705,5 @@ function addFooter(slide, pageNum, textColor = C.dark) {
 }
 
 // ---- Write ----
-pres.writeFile({ fileName: "/home/assets/Plan_6_recreated.pptx" })
+pres.writeFile({ fileName: "Plan_6_recreated.pptx" })
   .then(f => console.log("Wrote:", f));

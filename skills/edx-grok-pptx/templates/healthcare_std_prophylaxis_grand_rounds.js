@@ -1003,6 +1003,6 @@ function legendItem(s, x, y, color, label) {
 }
 
 // ── WRITE ─────────────────────────────────────────────────────
-pptx.writeFile({ fileName: '/home/assets/doxy_v2.pptx' })
+pptx.writeFile({ fileName: 'doxy_v2.pptx' })
   .then(() => console.log('Done: doxy_v2.pptx'))
   .catch(e => { console.error(e); process.exit(1); });

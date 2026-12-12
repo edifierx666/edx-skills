@@ -16,13 +16,13 @@ description: "Use when frontend work changes CSS or physical layout—spacing, f
 每次修改前记录：
 
 - **作用域**：文件、选择器、组件和页面引用；
-- **向上路径**：至少检查最近 5 层父容器的尺寸约束、overflow、定位上下文、flex/grid 重算、sticky/scroll 关系；
+- **向上路径**：从受影响元素向上，沿尺寸约束、裁切、定位、滚动和层叠关系找到本次问题的实际边界。弹层跨容器挂载时同时核对真实挂载点；
 - **向下路径**：检查子组件的默认间距、absolute/fixed 定位、文本截断、图片、下拉层和点击区域；
 - **平面关系**：检查 stacking context、z-index、pointer-events、overlay/mask 是否遮挡或穿透；
 - **响应式**：窄屏、长文本、空数据、加载态和动态内容是否改变几何；
 - **验证路径**：列出至少一个正常尺寸和一个极端尺寸/交互场景。
 
-不要把“最近 5 层”当成机械数字：如果定位上下文、滚动容器或 stacking context 在更远处，继续追到物理边界。
+停止条件是能解释受影响元素的位置、可见范围和事件命中，且更上层已无相关约束。只检查与当前问题有关的关系，不按祖先层数截断或补足。
 
 ## Stable layout defaults
 
@@ -45,7 +45,9 @@ description: "Use when frontend work changes CSS or physical layout—spacing, f
 5. 热区尺寸及响应式覆盖；
 6. 物理层确认正常后，才转给事件可达性或业务逻辑审查。
 
-## Required output
+## 复杂布局问题的输出参考
+
+局部修复只需说明原因、实际改动和验证结果。跨容器问题需要时再展开下表中的检查维度。
 
 ```md
 ## 修改边界

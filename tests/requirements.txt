@@ -1,0 +1,11 @@
+# Run from the repository root in a fresh Python 3.10+ virtual environment.
+# python -m pip install -r tests/requirements.txt
+# python -m unittest discover -s tests -v
+# Live Office checks also use LibreOffice when installed.
+defusedxml>=0.7
+lxml>=4.9
+openpyxl>=3.1
+Pillow>=10
+pypdf>=5
+python-docx>=1.1
+PyYAML>=6

@@ -1,0 +1,15 @@
+{
+  "skill_name": "edx-effect-lifecycle-closure",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "监听用捕获阶段注册，移除传了同一函数但没带捕获选项，进出页面以后响应次数增加。",
+      "expected_output": "同时核对目标对象、类型、函数引用和捕获选项。",
+      "files": [],
+      "expectations": [
+        "重新进入只触发一次，卸载后不再响应。",
+        "使用中止信号时检查信号确实被触发。"
+      ]
+    }
+  ]
+}

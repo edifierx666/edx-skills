@@ -1,6 +1,6 @@
 ---
 name: edx-grok-pdf
-description: Read, create, and transform PDF files. Covers pulling text and tables out of PDFs, generating new PDFs, merging and splitting documents, rotating pages, watermarking, encrypting or removing passwords, extracting embedded images, running OCR on scanned documents, and filling out PDF forms including official tax forms. Apply this skill whenever a task involves a .pdf file as input or deliverable.
+description: "Read, extract, generate, transform or fill actual PDF files, including tables and scanned forms. 适用于 PDF 处理和表单填写，单纯调整下载按钮或提到文件名不触发。"
 ---
 
 # Working with PDFs
@@ -9,8 +9,8 @@ Task-oriented recipes for PDF work, built around three Python libraries (`pypdf`
 
 Companion documents in this directory — open them when the task calls for it:
 
-- `forms.md` — required reading before filling out any PDF form
-- `reference.md` — deeper material: pypdfium2 rendering, JavaScript libraries (pdf-lib, pdfjs-dist), advanced qpdf/poppler flags, performance tuning, and troubleshooting
+- [Form filling](forms.md) — check page numbers, units and bounding boxes before filling a form
+- [Reference](reference.md) — deeper material: pypdfium2 rendering, JavaScript libraries (pdf-lib, pdfjs-dist), advanced qpdf/poppler flags, performance tuning, and troubleshooting
 
 ## Choosing a Tool
 
@@ -22,7 +22,7 @@ Companion documents in this directory — open them when the task calls for it:
 | Break a document apart | `pypdf` (one writer per output) |
 | Produce a new PDF | `reportlab` (Canvas for absolute layout, Platypus for flowing documents) |
 | Grab embedded images | `pdfimages` |
-| Render pages as pictures | `pdftoppm` / `pdf2image` |
+| Render pages as pictures | `pdftoppm` / `pdf2image` or `pypdfium2` with Pillow |
 | OCR a scanned document | `pytesseract` + `pdf2image` |
 | Fill out a form | see `forms.md` |
 
@@ -310,17 +310,12 @@ SimpleDocTemplate("grid.pdf", pagesize=letter).build([grid])
 
 Also: `repeatRows=1` reprints the header when a table crosses a page break; `VALIGN TOP` keeps wrapped rows tidy; and when content is genuinely too wide, switch to `landscape(letter)` rather than shrinking columns into illegibility.
 
-## Always Verify Visually
+## Verify outputs
 
-After producing or modifying any PDF — especially after filling form fields, where name-to-label mappings are frequently wrong — render each page and look at it:
+After changing a PDF, inspect the output pages. Use a fresh task directory.
 
 ```bash
-pdftoppm -png -r 300 -f 1 -l 1 result.pdf /tmp/check
-pdftoppm -png -r 300 -f 2 -l 2 result.pdf /tmp/check_p2
+python scripts/convert_pdf_to_images.py result.pdf verify
 ```
 
-pdftoppm appends the page number to the output prefix, so these commands write `/tmp/check-1.png` and `/tmp/check_p2-2.png`. View each PNG and confirm every value sits beside its intended label, nothing overlaps, and nothing is clipped. Inspecting the raw PDF objects cannot catch these problems; rendering does.
-
-## Forms
-
-- Any form-filling task: read `forms.md` first and follow its steps in order. It covers both PDFs with real fillable fields and flat/scanned forms that need positioned text annotations, with helper scripts under `scripts/`.
+Review the rendered pages for text alignment, truncation and correct field placement. Use a higher-resolution render for small text. For forms, follow [the relevant form workflow](forms.md). If the required renderer is unavailable, identify the missing dependency and report which checks could not run.

@@ -1,9 +1,9 @@
 const pptxgen = require("pptxgenjs");
 
 // All pre-cropped images live here
-const CROPPED = "/home/assets/cropped";
+const CROPPED = "./assets/cropped";
 // Raw images that were manually replaced by the user in V5
-const UPLOADS = "/mnt/user-data/uploads";
+const UPLOADS = "./uploads";
 
 async function buildDeck() {
   const pres = new pptxgen();
@@ -114,7 +114,7 @@ async function buildDeck() {
     // Right: bacteria image (user replaced with Picture10 — a blue/orange microscopy)
     // The user's image is embedded. Reference the uploaded version or the cropped original.
     // Using the image from the unpacked V5 media folder.
-    slide.addImage({ path: "/home/assets/unpacked_v5/ppt/media/image2.png", x: 5.5, y: 0, w: 4.5, h: 5.625 });
+    slide.addImage({ path: "./assets/unpacked_v5/ppt/media/image2.png", x: 5.5, y: 0, w: 4.5, h: 5.625 });
   }
 
   // ====================================================================
@@ -197,7 +197,7 @@ async function buildDeck() {
     slide.background = { color: C.darkGreen };
 
     // Hero image (user's mushroom forest floor — Picture10 from slide4)
-    slide.addImage({ path: "/home/assets/unpacked_v5/ppt/media/image3.jpg", x: 0, y: 0, w: 10, h: 3.2 });
+    slide.addImage({ path: "./assets/unpacked_v5/ppt/media/image3.jpg", x: 0, y: 0, w: 10, h: 3.2 });
 
     slide.addText("Our Mission", {
       x: 0.7, y: 3.35, w: 5, h: 0.5,
@@ -215,7 +215,7 @@ async function buildDeck() {
     });
 
     // Single petri dish inset (user removed scientist hands, kept only petri)
-    slide.addImage({ path: "/home/assets/unpacked_v5/ppt/media/image4.png", x: 7.0, y: 3.2, w: 2.8, h: 2.4 });
+    slide.addImage({ path: "./assets/unpacked_v5/ppt/media/image4.png", x: 7.0, y: 3.2, w: 2.8, h: 2.4 });
 
     slide.addText("Formerly Baccuico  \u2022  Founded 2020, London", {
       x: 0.7, y: 5.15, w: 5, h: 0.3,
@@ -443,7 +443,7 @@ async function buildDeck() {
 
     // Team photo on left, Advisory Network on right
     // Team photo: use the image from V5 (image11.png) — the AVIF converted version
-    slide.addImage({ path: "/home/assets/unpacked_v5/ppt/media/image11.png", x: 0.5, y: 2.7, w: 5.5, h: 2.7 });
+    slide.addImage({ path: "./assets/unpacked_v5/ppt/media/image11.png", x: 0.5, y: 2.7, w: 5.5, h: 2.7 });
 
     slide.addText("Advisory Network", {
       x: 6.3, y: 2.85, w: 3.2, h: 0.35,
@@ -522,8 +522,8 @@ async function buildDeck() {
     });
 
     // Bottom images (user replaced with different crops — using V5 media)
-    slide.addImage({ path: "/home/assets/unpacked_v5/ppt/media/image13.jpg", x: 0.5, y: 4.05, w: 4.4, h: 1.4 });
-    slide.addImage({ path: "/home/assets/unpacked_v5/ppt/media/image12.jpg", x: 5.1, y: 4.05, w: 4.4, h: 1.4 });
+    slide.addImage({ path: "./assets/unpacked_v5/ppt/media/image13.jpg", x: 0.5, y: 4.05, w: 4.4, h: 1.4 });
+    slide.addImage({ path: "./assets/unpacked_v5/ppt/media/image12.jpg", x: 5.1, y: 4.05, w: 4.4, h: 1.4 });
   }
 
   // ====================================================================
@@ -577,7 +577,7 @@ async function buildDeck() {
     });
   }
 
-  const outPath = "/home/assets/Bactobio_Pitch_Deck_from_js.pptx";
+  const outPath = "Bactobio_Pitch_Deck_from_js.pptx";
   await pres.writeFile({ fileName: outPath });
   console.log("Deck saved:", outPath);
 }

@@ -1,27 +1,12 @@
 # Editing Presentations
 
-## When Given a Template — EDIT IT, NEVER Recreate
+## Choose the scope first
 
-**If a template .pptx is attached, you MUST edit it directly using unpack/edit/pack. NEVER use pptxgenjs to create from scratch.** See [creating.md](creating.md) for the de novo workflow.
+For a targeted edit, work on a copy of the specified deck. Inspect and change only the requested slides, shapes or text. Preserve unrelated content, notes, layouts and branding. Skip deletion, replacement of other examples and asset cleanup.
 
-### Critical Rules
+For a full template fill, reuse the selected file's layouts, themes and media. Map the requested content to suitable slides, remove unused sample slides from the working copy and verify the remaining text. Preserve required credits, legal text and intentional labels. If the user supplied a deck only as source material or asked for a new design, see [creating.md](creating.md).
 
-1. **ALWAYS edit the template file, even when the content doesn't match.** A quiz template used for a portfolio review? A Christmas template used for a skincare campaign? **It doesn't matter.** Unpack the template, replace the text, keep everything else. The visual style IS the template — backgrounds, shapes, media, colors, fonts — and you can only preserve that by editing in place.
-
-2. **NEVER create from scratch with pptxgenjs when a template exists.** You cannot recreate a template's visual fidelity programmatically. Gradients, embedded images, custom shapes, theme colors, layout relationships — these are all lost when you start from an empty `new pptxgen()`. The result will always look worse than editing the original.
-
-3. **NEVER use `sed`, `awk`, `perl`, or raw regex shell commands on XML files.** These tools break on XML escaping, shell quoting (e.g. apostrophes in content like "TWICE's"), and multi-line XML tags. Instead, use the provided Python scripts which handle all of this correctly:
-   - `replace_text.py` — replace text in placeholder shapes (`--ph ctrTitle`, `--match "text"`)
-   - `replace_nth_text.py` — replace specific substrings or duplicate text (`--find "OLD" --text "NEW"`)
-   - For anything these scripts can't handle, use the Edit tool on the XML directly.
-
-4. **Do NOT adapt the template's colors or fonts to "match" the topic.** If the template uses red (#DD3D4E) and the topic is "green energy", keep the red. The task is to follow the template's visual style exactly, not to pick colors that feel appropriate for the subject matter.
-
-5. **Reuse, don't recreate.** Templates contain carefully designed assets — gradient backgrounds, decorative shapes, icons, logos. Use `inspect_slide.py --media` to see them. Copy and reference original media files directly — never approximate gradients with shapes or redraw icons.
-
-6. **Content mismatch is expected.** The template might be a quiz, a Christmas card, or a restaurant menu. Your job is to replace ALL text with the new topic while preserving every visual element: backgrounds, shapes, images, colors, fonts, positions, sizes.
-
-7. **Replace EVERY piece of template text, not just the obvious ones.** After replacing titles and body text, use `replace_nth_text.py --list` on each slide to find leftover text in footers, captions, subtitle shapes, grouped shapes, and text boxes. If it came from the template and isn't your content, replace it.
+Use XML-aware tools to handle special characters and multiline content. `replace_text.py` replaces the entire text body of each matching shape. Preview matches with `--dry-run`. For part of a sentence or one of several occurrences, inspect `replace_nth_text.py --list` and select the relevant occurrence.
 
 ### Style Matching Rule
 
@@ -29,15 +14,15 @@
 
 ### Font Preservation Rule
 
-**Always preserve the original font declarations in the XML**, even if the font isn't installed in the current environment. The PPTX will render correctly when opened on the end user's machine (which likely has the font). Changing a `typeface="Calibri"` to `typeface="Liberation Sans"` just because Calibri isn't installed locally would break the presentation for the recipient.
+**Always preserve the original font declarations in the XML**, even if the font isn't installed in the current environment. If a font is unavailable, flag the preview limitation and verify on a machine with that font when possible.
 
 - When **editing** slides: copy `<a:rPr>` font attributes from existing text runs. Never substitute fonts.
 - When **adding** new text to an existing deck: use the same `typeface` as surrounding text on that slide.
 - `detect_fonts.py` warnings about missing fonts are **informational for rendering QA** — they tell you the preview may look different, not that you should change the font.
 
-### Workflow Summary
+### Full template fill
 
-**unpack → overview → pick slides → delete extras → replace ALL text → verify no leftovers → fix overlaps → clean → pack**
+Run the following steps on a working copy. Use the actual slide names after changing the slide list.
 
 ```bash
 python scripts/office/unpack.py template.pptx unpacked/
@@ -52,16 +37,16 @@ python scripts/replace_nth_text.py unpacked/ppt/slides/slide4.xml --find "Chapte
 
 # ── VERIFY: no template text remains ──
 python scripts/replace_nth_text.py unpacked/ppt/slides/slide1.xml --list
-python scripts/replace_nth_text.py unpacked/ppt/slides/slide2.xml --list
-# ... repeat for every kept slide. If ANY original template text remains, replace it now.
+python scripts/replace_nth_text.py unpacked/ppt/slides/slide4.xml --list
+# Repeat for every kept slide and review remaining sample content.
 
-# ── FIX OVERLAPS: auto-apply text shrink to overlapping shapes ──
-python scripts/check_overlaps.py unpacked/ --fix
+# Review layout issues and correct actual clipping or overlaps before packing.
+python scripts/check_overlaps.py unpacked/
 python scripts/clean.py unpacked/
 python scripts/office/pack.py unpacked/ output.pptx --original template.pptx
 ```
 
-**Common failure: leftover template text.** After replacing text, always run `--list` on every slide and scan the output. Template text like "Hello there", "Name Title or Position", "Elaborate on the featured statistic", "SlidesCarnival", or any text you didn't write must be replaced or removed.
+The layout check returns 0 for a clean check, 1 for geometry to review, and 2 for invalid inputs or a failed check. Use `--fix` only on a working copy. It enables text shrinking in affected text boxes. The box positions stay the same, so geometry warnings can persist. Inspect the rendered result for actual clipping and readability.
 
 ---
 
@@ -105,7 +90,7 @@ When using an existing presentation as a template:
    - Full-bleed image slides for section dividers
    - Scoreboards or stat callouts for key numbers
 
-4. **Build presentation** (do this yourself, not with subagents):
+4. **Build the presentation**
    ```bash
    # Delete unwanted slides (by number or keep only the ones you want)
    python scripts/delete_slide.py unpacked/ 3 5 6 7 9 10
@@ -136,8 +121,6 @@ When using an existing presentation as a template:
    # Match by text content instead of placeholder type
    python scripts/replace_text.py unpacked/ppt/slides/slide1.xml --match "Christmas" --text "Holiday Special"
    ```
-   **Use subagents here if available** — slides are separate XML files, so subagents can replace text in parallel.
-
    For shapes not covered by `replace_text.py` (images, charts, complex grouped elements), use `replace_nth_text.py` for targeted `<a:t>` element edits, or the Edit tool on the XML directly — see Editing Content below.
 
    > ⚠️ **NEVER use `sed`, `awk`, or shell regex commands on XML files.** They break on XML escaping, shell quoting (apostrophes, special chars), and multi-line tags. Always use the Python scripts or the Edit tool instead.
@@ -256,7 +239,7 @@ Replaces text in a placeholder while preserving paragraph properties (alignment,
 | `bold` | boolean | `true` | Bold weight |
 | `italic` | boolean | `true` | Italic style |
 
-**Tip:** Always add `--autofit` when your replacement text is longer than the original to prevent overflow:
+Text shrinking is enabled by default. Use `--no-autofit` to preserve existing settings and review longer replacements in the rendered deck.
 
 ### resize_shape.py
 

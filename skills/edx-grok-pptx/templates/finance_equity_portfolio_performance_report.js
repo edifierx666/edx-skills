@@ -853,7 +853,7 @@ async function main() {
   // =========================================
   // Write file
   // =========================================
-  await pres.writeFile({ fileName: "/home/assets/InvestmentCommittee_Q1_2026.pptx" });
+  await pres.writeFile({ fileName: "InvestmentCommittee_Q1_2026.pptx" });
   console.log("Done");
 }
 

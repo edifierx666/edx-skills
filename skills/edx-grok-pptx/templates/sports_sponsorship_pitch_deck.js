@@ -565,7 +565,7 @@ async function main() {
   s12.addShape(pres.shapes.LINE, { x: 0, y: 5.595, w: 10, h: 0, line: { color: GOLD, width: 0.75 } });
 
 
-  await pres.writeFile({ fileName: "/home/assets/ProShop_Partnership_Opportunities.pptx" });
+  await pres.writeFile({ fileName: "ProShop_Partnership_Opportunities.pptx" });
   console.log("Done");
 }
 main().catch(err => { console.error(err); process.exit(1); });

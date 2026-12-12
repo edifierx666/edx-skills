@@ -1,0 +1,21 @@
+{
+  "skill": "edx-grok-pptx",
+  "test_cases": [
+    {
+      "input": "生成一份白色极简风的演示文稿。",
+      "should_trigger": true
+    },
+    {
+      "input": "根据现有 .pptx 模板改四页内容。",
+      "should_trigger": true
+    },
+    {
+      "input": "只想知道 PPT 文件扩展名是什么意思。",
+      "should_trigger": false
+    },
+    {
+      "input": "修复网页轮播的点击响应。",
+      "should_trigger": false
+    }
+  ]
+}

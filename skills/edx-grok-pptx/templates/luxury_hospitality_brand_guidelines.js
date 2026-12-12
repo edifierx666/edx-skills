@@ -3,10 +3,10 @@ const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE";
 pres.author = "Meridian";
 pres.title = "Meridian — Brand Guidelines & Vision";
-const IMG = "/mnt/user-data/uploads/";
+const IMG = "./uploads/";
 const img = {
-  logoTaupe:`/home/assets/logo_taupe_upscaled.png`, logoWhite:`/home/assets/logo_white_upscaled.png`,
-  banner:`/home/assets/banner_with_stroke.png`, swash:`/home/assets/swash_white.png`,
+  logoTaupe:`./assets/logo_taupe_upscaled.png`, logoWhite:`./assets/logo_white_upscaled.png`,
+  banner:`./assets/banner_with_stroke.png`, swash:`./assets/swash_white.png`,
   hero1:`${IMG}Hero_1.jpeg`, hero2:`${IMG}Hero_2.jpg`, hero3:`${IMG}Hero_3.jpeg`,
   ext1:`${IMG}Exterior_1.jpg`, ext2:`${IMG}Exterior_2.jpeg`, ext3:`${IMG}Exterior_3.jpeg`,
   int1:`${IMG}Interior_1.jpeg`, int2:`${IMG}Interior_2.jpg`,
@@ -373,13 +373,13 @@ s.addText("Body 1.4\u20131.6x. Headlines 1.0\u20131.2x.",{x:rx+1.6,y:6.2,w:3,h:0
 (()=>{const s=pres.addSlide();s.background={color:C.cream};
 s.addImage({path:img.hero2,x:0,y:0,w:W,h:H,sizing:{type:"cover",w:W,h:H}});
 // Gradient overlay — dark on left fading to transparent
-s.addImage({path:"/home/assets/gradient_left.png",x:0,y:0,w:W,h:H});
+s.addImage({path:"./assets/gradient_left.png",x:0,y:0,w:W,h:H});
 // Logo left-aligned
 const lw=3.5,lh=lw*(329/671),lx=0.8,ly=1.5;
-s.addImage({path:"/home/assets/logo_closing_smooth.png",x:lx,y:ly,w:lw,h:lh});
+s.addImage({path:"./assets/logo_closing_smooth.png",x:lx,y:ly,w:lw,h:lh});
 s.addText("Beyond the known.",{x:lx,y:ly+lh+0.4,w:5,h:0.5,...geo(24,{color:C.white,italic:true,align:"left"})});
 s.addText("BESPOKE HOSPITALITY COLLECTION",{x:lx,y:ly+lh+1.0,w:5,h:0.35,...cab(12,{color:C.white,align:"left",charSpacing:4})});
 s.addText("Confidential \u2014 Internal Use Only",{x:lx,y:6.5,w:5,h:0.3,...cab(9,{color:C.white,align:"left"})});
 })();
 
-pres.writeFile({fileName:"/home/assets/Meridian_Brand_Bible.pptx"}).then(()=>console.log("Done")).catch(e=>console.error(e));
+pres.writeFile({fileName:"Meridian_Brand_Bible.pptx"}).then(()=>console.log("Done")).catch(e=>console.error(e));

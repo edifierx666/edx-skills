@@ -1,0 +1,21 @@
+{
+  "skill": "edx-assert-normalize-boundary",
+  "test_cases": [
+    {
+      "input": "接口可空字段到处判空，给我收敛到边界层。",
+      "should_trigger": true
+    },
+    {
+      "input": "整理参数构造函数，保证字段来源唯一。",
+      "should_trigger": true
+    },
+    {
+      "input": "确认详情接口到底有没有这个字段。",
+      "should_trigger": false
+    },
+    {
+      "input": "看看点击保存是否执行了提交。",
+      "should_trigger": false
+    }
+  ]
+}

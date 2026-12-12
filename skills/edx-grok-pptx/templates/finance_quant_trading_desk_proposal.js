@@ -1083,7 +1083,7 @@ async function buildDeck() {
     align: "left", valign: "top", margin: 0, lineSpacingMultiple: 1.4
   });
 
-  await pres.writeFile({ fileName: "/home/assets/sports_prediction_markets_desk.pptx" });
+  await pres.writeFile({ fileName: "sports_prediction_markets_desk.pptx" });
   console.log("Presentation created successfully.");
 }
 

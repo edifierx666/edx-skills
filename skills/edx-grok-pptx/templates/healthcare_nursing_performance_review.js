@@ -29,9 +29,9 @@ async function buildDeck() {
   const shadow = () => ({ type: "outer", blur: 4, offset: 2, angle: 135, color: "000000", opacity: 0.08 });
 
   // Real hospital photo
-  const hospitalPhoto = b64("/home/assets/hospital_real.jpg", "image/jpeg");
-  const logoSmall = b64("/home/assets/sutter_logo_white.png", "image/png");
-  const logoBig = b64("/home/assets/sutter_logo_big.png", "image/png");
+  const hospitalPhoto = b64("./assets/hospital_real.jpg", "image/jpeg");
+  const logoSmall = b64("./assets/sutter_logo_white.png", "image/png");
+  const logoBig = b64("./assets/sutter_logo_big.png", "image/png");
 
   const TX = 0.5, TY = 0.38, TW = 9, TH = 0.35;
   const LBL_Y = 0.2, BODY_Y = 0.85, FTR_Y = 5.25, FTR_H = 0.375;
@@ -407,7 +407,7 @@ async function buildDeck() {
   s10.addText("Data: Epic EHR, Kronos, NHSN, QA Audit Records  |  Jan 1 – Mar 31, 2026  |  Next review: July 2026",{x:0.5,y:5.05,w:9,h:0.18,fontSize:8,fontFace:F,color:C.gray,margin:0});
   s10.addImage({data:logoBig,x:0.5,y:5.3,w:1.8,h:0.22});
 
-  await pres.writeFile({ fileName: "/home/assets/Q1_2026_Nursing_Performance_Review.pptx" });
+  await pres.writeFile({ fileName: "Q1_2026_Nursing_Performance_Review.pptx" });
   console.log("Done.");
 }
 buildDeck().catch(e => { console.error(e); process.exit(1); });

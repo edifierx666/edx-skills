@@ -1,8 +1,8 @@
-"""Unpack Office files (DOCX, PPTX, XLSX) for editing.
+"""Unpack Office files (DOCX, DOTX, PPTX, XLSX) for editing.
 
 Extracts the ZIP archive, pretty-prints XML files, and optionally:
-- Merges adjacent runs with identical formatting (DOCX only)
-- Simplifies adjacent tracked changes from same author (DOCX only)
+- Merges adjacent runs with identical formatting (Word only)
+- Simplifies adjacent tracked changes from same author (Word only)
 
 Usage:
     python unpack.py <office_file> <output_dir> [options]
@@ -21,6 +21,7 @@ from pathlib import Path
 import defusedxml.minidom
 from helpers.merge_runs import merge_runs as do_merge_runs
 from helpers.simplify_redlines import simplify_redlines as do_simplify_redlines
+from helpers.word_types import MANIFEST, WORD_TYPES, word_manifest
 
 SMART_QUOTE_REPLACEMENTS = {
     "\u201c": "&#x201C;",
@@ -43,13 +44,15 @@ def unpack(
     if not input_path.exists():
         return None, f"Error: {input_file} does not exist"
 
-    if suffix not in {".docx", ".pptx", ".xlsx"}:
-        return None, f"Error: {input_file} must be a .docx, .pptx, or .xlsx file"
+    if suffix not in {*WORD_TYPES, ".pptx", ".xlsx"}:
+        return None, f"Error: {input_file} must be a .docx, .dotx, .pptx, or .xlsx file"
 
     try:
         output_path.mkdir(parents=True, exist_ok=True)
 
         with zipfile.ZipFile(input_path, "r") as zf:
+            if suffix in WORD_TYPES:
+                word_manifest(zf.read(MANIFEST), suffix)
             zf.extractall(output_path)
 
         xml_files = list(output_path.rglob("*.xml")) + list(output_path.rglob("*.rels"))
@@ -58,7 +61,7 @@ def unpack(
 
         message = f"Unpacked {input_file} ({len(xml_files)} XML files)"
 
-        if suffix == ".docx":
+        if suffix in WORD_TYPES:
             if simplify_redlines:
                 simplify_count, _ = do_simplify_redlines(str(output_path))
                 message += f", simplified {simplify_count} tracked changes"
@@ -99,7 +102,7 @@ def _escape_smart_quotes(xml_file: Path) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Unpack an Office file (DOCX, PPTX, XLSX) for editing"
+        description="Unpack an Office file (DOCX, DOTX, PPTX, XLSX) for editing"
     )
     parser.add_argument("input_file", help="Office file to unpack")
     parser.add_argument("output_directory", help="Output directory")
@@ -127,5 +130,5 @@ if __name__ == "__main__":
     )
     print(message)
 
-    if "Error" in message:
+    if message.startswith("Error"):
         sys.exit(1)

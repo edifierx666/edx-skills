@@ -1205,25 +1205,26 @@ slide9();
 async function libreOfficeRoundTrip(filename) {
   const fs = require("fs");
   const path = require("path");
-  const { execSync } = require("child_process");
+  const { execFileSync } = require("child_process");
+  const { pathToFileURL } = require("url");
   const os = require("os");
 
   const abs = path.resolve(filename);
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "pptxfix-"));
-
-  // soffice converts .pptx -> .pptx using its OOXML writer.
-  // Requires LibreOffice (`soffice`) installed on PATH.
-  execSync(
-    `soffice --headless --convert-to pptx --outdir "${tmpDir}" "${abs}"`,
-    { stdio: "pipe" }
-  );
-
-  const fixed = path.join(tmpDir, path.basename(filename));
-  if (!fs.existsSync(fixed)) {
-    throw new Error("LibreOffice round-trip failed — output file not found.");
+  try {
+    const profile = pathToFileURL(path.join(tmpDir, "profile")).href;
+    execFileSync("soffice", [
+      "--headless", "-env:UserInstallation=" + profile, "--convert-to", "pptx",
+      "--outdir", tmpDir, abs
+    ], { stdio: "pipe", timeout: 90000 });
+    const fixed = path.join(tmpDir, path.basename(filename));
+    if (!fs.statSync(fixed).size) {
+      throw new Error("LibreOffice returned an empty presentation");
+    }
+    fs.copyFileSync(fixed, abs);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   }
-  fs.copyFileSync(fixed, abs);
-  execSync(`rm -rf "${tmpDir}"`);
 }
 
 (async () => {

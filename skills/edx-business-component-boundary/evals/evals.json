@@ -1,0 +1,15 @@
+{
+  "skill_name": "edx-business-component-boundary",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "同页两个子组件共享选中行，离开即清空。现有父组件能同时管它们。",
+      "expected_output": "允许共同父组件作为唯一所有者。",
+      "files": [],
+      "expectations": [
+        "不强制新建全局仓库或事件总线。",
+        "区分选择状态和服务端数据。"
+      ]
+    }
+  ]
+}

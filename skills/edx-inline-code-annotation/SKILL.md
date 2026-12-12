@@ -1,6 +1,6 @@
 ---
 name: edx-inline-code-annotation
-description: "Use when a user-facing reply includes code for explanation, review, comparison, or a proposed snippet. Add concise `// ←` annotations to non-obvious variables, fields, states, and side effects so the reader can understand the snippet without opening the source. Apply only to chat code, never code written into project files; skip when the user explicitly requests clean unannotated code."
+description: "Annotate non-obvious fields, states or side effects in code shown in chat. 用户明确要求行尾标注时主导，只问代码逻辑时由代码讲解主导。本规则仅在展示片段时辅助，不修改项目注释，不给干净代码添加注释。"
 ---
 
 # Inline Code Annotation
@@ -34,7 +34,7 @@ const activeIndex = timeline.findIndex(item => item.isCurrent); // ← 当前时
 - 不把技术调用关系当成业务含义；`// ← 在 Foo 中被调用` 不属于字段标注。
 - 同一变量在同一片段后续透传时不重复标注；新出现的业务字段仍单独说明。
 - 每条注释尽量一句、约 30 字以内；长解释放在代码块外。
-- 对 interface/type 的字段逐项标注；多行参数也逐项标注。
+- 类型声明与多行参数同样只解释首次出现且含义不明显的关键项。需要完整字段字典时可在代码块外说明。
 
 ## What to leave unannotated
 
@@ -52,7 +52,7 @@ const activeIndex = timeline.findIndex(item => item.isCurrent); // ← 当前时
 
 - `edx-understanding-code-logic` 可以负责调用链与状态解释；本 skill 只保证聊天代码片段中的关键项可读。
 - `edx-api-field-contract-guard` 负责字段是否已由契约确认；本 skill 只引用该结论，不把注释当成契约证据。
-- `edx-inline-code-annotation` 与 `edx-inline-code-annotation` 不重复触发；本 skill 不负责代码实现质量或格式化。
+- 同一段代码只解释一次。代码实现质量和项目格式化沿用所属项目规则。
 
 ## Completion checklist
 

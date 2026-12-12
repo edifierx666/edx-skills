@@ -44,8 +44,8 @@ async function main() {
     accent: "A855F7",
   };
 
-  const logoPath = "/home/assets/logo_transparent.png";
-  const logoPathWhiteBg = "/home/assets/logo.png";
+  const logoPath = "./assets/logo_transparent.png";
+  const logoPathWhiteBg = "./assets/logo.png";
   const fontHead = "Questrial";
   const fontBody = "Questrial";
 
@@ -967,7 +967,7 @@ async function main() {
     });
   }
 
-  await pres.writeFile({ fileName: "/home/assets/PROMIS57_Patient_Guide.pptx" });
+  await pres.writeFile({ fileName: "PROMIS57_Patient_Guide.pptx" });
   console.log("Presentation created successfully!");
 }
 

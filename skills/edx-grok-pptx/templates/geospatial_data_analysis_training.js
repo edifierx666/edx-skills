@@ -113,7 +113,7 @@ function slideTitle(s, text) {
   const HERO_Y      = (7.50 - HERO_H) / 2;     // vertically centered
 
   s.addImage({
-    path: "/home/assets/us_3d_pins.png",
+    path: "./assets/us_3d_pins.png",
     x: HERO_X, y: HERO_Y, w: HERO_W, h: HERO_H,
   });
 }
@@ -154,7 +154,7 @@ function slideTitle(s, text) {
     x: 0.75, y: 2.72, w: 5.6, h: 1.30,
     fontFace: FONT_B, fontSize: 16, margin: 0,
   });
-  s.addImage({ path: "/home/assets/vector_demo.png", x: 0.75, y: 4.25, w: 2.7, h: 2.15 });
+  s.addImage({ path: "./assets/vector_demo.png", x: 0.75, y: 4.25, w: 2.7, h: 2.15 });
   s.addText("FORMATS", {
     x: 3.7, y: 4.35, w: 2.7, h: 0.3,
     fontFace: FONT_B, fontSize: 10, color: C.muted, bold: true, charSpacing: 3, margin: 0,
@@ -199,7 +199,7 @@ function slideTitle(s, text) {
     x: 6.95, y: 2.72, w: 5.7, h: 1.30,
     fontFace: FONT_B, fontSize: 16, margin: 0,
   });
-  s.addImage({ path: "/home/assets/raster_demo.png", x: 6.95, y: 4.25, w: 2.7, h: 2.15 });
+  s.addImage({ path: "./assets/raster_demo.png", x: 6.95, y: 4.25, w: 2.7, h: 2.15 });
   s.addText("FORMATS", {
     x: 9.85, y: 4.35, w: 2.7, h: 0.3,
     fontFace: FONT_B, fontSize: 10, color: C.muted, bold: true, charSpacing: 3, margin: 0,
@@ -320,7 +320,7 @@ function primerAddWord(s, text) {
 
   // Fill image — behind all the edges and dots
   s.addImage({
-    path: "/home/assets/primer_poly_fill.png",
+    path: "./assets/primer_poly_fill.png",
     x: POLY_FILL_BBOX.x, y: POLY_FILL_BBOX.y,
     w: POLY_FILL_BBOX.w, h: POLY_FILL_BBOX.h,
     objectName: "poly_fill",
@@ -351,9 +351,9 @@ function primerAddWord(s, text) {
 // between them looks like layers progressively appearing.
 // ═════════════════════════════════════════════
 const MANHATTAN_FRAMES = [
-  { file: "/home/assets/manhattan_polys.png",       title: "In the wild, neighborhoods are polygons." },
-  { file: "/home/assets/manhattan_polys_lines.png", title: "Streets layer on top as LineStrings." },
-  { file: "/home/assets/manhattan_full.png",        title: "Each landmark is a single Point." },
+  { file: "./assets/manhattan_polys.png",       title: "In the wild, neighborhoods are polygons." },
+  { file: "./assets/manhattan_polys_lines.png", title: "Streets layer on top as LineStrings." },
+  { file: "./assets/manhattan_full.png",        title: "Each landmark is a single Point." },
 ];
 
 MANHATTAN_FRAMES.forEach((frame) => {
@@ -402,7 +402,7 @@ const DOT_R = 0.08; // dot half-size in inches
   slideTitle(s, "A spatial join asks: which points fall in which polygons?");
 
   s.addImage({
-    path: "/home/assets/pa_polygon_only.png",
+    path: "./assets/pa_polygon_only.png",
     x: PA_EMBED_X, y: PA_EMBED_Y, w: PA_EMBED_W, h: PA_EMBED_H,
   });
 
@@ -425,7 +425,7 @@ const DOT_R = 0.08; // dot half-size in inches
   slideTitle(s, "Keep only the points inside your target shapes.");
 
   s.addImage({
-    path: "/home/assets/pa_polygon_only.png",
+    path: "./assets/pa_polygon_only.png",
     x: PA_EMBED_X, y: PA_EMBED_Y, w: PA_EMBED_W, h: PA_EMBED_H,
   });
 
@@ -468,11 +468,11 @@ const DOT_R = 0.08; // dot half-size in inches
   // The flat map is sized to feel proportional to the 3.40"-wide sphere
   // (native image aspect 1075/751 ≈ 1.431, preserved exactly — no stretch).
   s.addImage({
-    path: "/home/assets/curved_surface.png",
+    path: "./assets/curved_surface.png",
     x: 2.00, y: 1.75, w: 3.40, h: 3.40,
   });
   s.addImage({
-    path: "/home/assets/flat_surface.png",
+    path: "./assets/flat_surface.png",
     x: 7.75, y: 2.12, w: 3.80, h: 2.655,
   });
 
@@ -551,7 +551,7 @@ const DOT_R = 0.08; // dot half-size in inches
 
   // Left map — correct CRS, 7 brand-blue hits in the target counties
   s.addImage({
-    path: "/home/assets/pa_polygon_only.png",
+    path: "./assets/pa_polygon_only.png",
     x: LEFT_X, y: SMALL_Y, w: SMALL_W, h: SMALL_H,
   });
   PA_DATA.dots.filter(d => d.in_target).forEach(dot => {
@@ -567,7 +567,7 @@ const DOT_R = 0.08; // dot half-size in inches
   // Right map — wrong CRS, same 7 dots but shifted east and north,
   // so they miss the target counties entirely.
   s.addImage({
-    path: "/home/assets/pa_polygon_only.png",
+    path: "./assets/pa_polygon_only.png",
     x: RIGHT_X, y: SMALL_Y, w: SMALL_W, h: SMALL_H,
   });
   const WRONG_DLON = 0.55;
@@ -655,7 +655,7 @@ const US_OVERLAY = require("./us_overlay.json");
   const IMG_Y = 1.32;
 
   s.addImage({
-    path: "/home/assets/us_projections_overlay.png",
+    path: "./assets/us_projections_overlay.png",
     x: IMG_X, y: IMG_Y, w: IMG_W, h: IMG_H,
   });
 

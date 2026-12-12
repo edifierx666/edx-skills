@@ -1,0 +1,23 @@
+{
+  "skill_name": "edx-understanding-code-logic",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "我只想知道查询起始日期从哪里来。已确认它由日期选择器给出，按本地日历取零点后提交。",
+      "expected_output": "直接解释来源、转换和去向。",
+      "files": [],
+      "expectations": [
+        "不展开全页状态树，不自动考试或写文件。"
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "请完整盘点这个页面的交互状态和提交参数。",
+      "expected_output": "按要求完整讲解。",
+      "files": [],
+      "expectations": [
+        "区分草稿、返回值、派生值、写入参数，未知来源单列。"
+      ]
+    }
+  ]
+}

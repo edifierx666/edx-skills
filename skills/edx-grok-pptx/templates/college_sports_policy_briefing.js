@@ -169,28 +169,28 @@ function addTitle(slide, text, y = 1.1) {
 
   const stations = [
     {
-      icon: "/home/assets/deck/icon-violation.png",
+      icon: "./assets/deck/icon-violation.png",
       label: [
         { text: "NCAA rule", options: { breakLine: true } },
         { text: "violation" }
       ]
     },
     {
-      icon: "/home/assets/deck/icon-review.png",
+      icon: "./assets/deck/icon-review.png",
       label: [
         { text: "\"present responsibility\"", options: { breakLine: true } },
         { text: "review" }
       ]
     },
     {
-      icon: "/home/assets/deck/icon-gavel.png",
+      icon: "./assets/deck/icon-gavel.png",
       label: [
         { text: "Suspension /", options: { breakLine: true } },
         { text: "debarment review" }
       ]
     },
     {
-      icon: "/home/assets/deck/icon-dollar.png",
+      icon: "./assets/deck/icon-dollar.png",
       label: [
         { text: "Research funding", options: { breakLine: true } },
         { text: "at risk" }
@@ -280,7 +280,7 @@ function addTitle(slide, text, y = 1.1) {
   });
   // People icon next to header
   s.addImage({
-    path: "/home/assets/deck/icon-people.png",
+    path: "./assets/deck/icon-people.png",
     x: rightX + 3.15, y: 2.55, w: 0.5, h: 0.5
   });
 
@@ -565,5 +565,5 @@ function addTitle(slide, text, y = 1.1) {
   });
 }
 
-pres.writeFile({ fileName: "/home/assets/deck/EO_College_Sports_Briefing.pptx" })
+pres.writeFile({ fileName: "deck/EO_College_Sports_Briefing.pptx" })
   .then(fn => console.log("WROTE:", fn));

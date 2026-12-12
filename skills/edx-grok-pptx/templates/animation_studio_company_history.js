@@ -627,6 +627,6 @@ function subtitle(slide, text, onDark, y = 2.0) {
   });
 }
 
-pres.writeFile({ fileName: "/home/assets/Pixar_replica.pptx" }).then((f) => {
+pres.writeFile({ fileName: "Pixar_replica.pptx" }).then((f) => {
   console.log("Wrote:", f);
 });

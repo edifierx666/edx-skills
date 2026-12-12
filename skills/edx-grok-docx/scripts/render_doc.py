@@ -15,12 +15,11 @@ Note: convert_doc.py --to images creates individual page files.
 """
 
 import argparse
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-from office.soffice import get_soffice_env
+from office.render import convert, render_pages
 from PIL import Image, ImageDraw, ImageFont
 
 THUMB_WIDTH = 500
@@ -34,26 +33,8 @@ LABEL_PADDING_RATIO = 0.4
 
 
 def _convert_to_page_images(doc_path: Path, temp_dir: Path) -> list[Path]:
-    """Convert document to per-page JPEG images."""
-    result = subprocess.run(
-        ["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(temp_dir), str(doc_path)],
-        capture_output=True,
-        text=True,
-        env=get_soffice_env(),
-    )
-    pdf_path = temp_dir / f"{doc_path.stem}.pdf"
-    if not pdf_path.exists():
-        raise RuntimeError(f"PDF conversion failed: {result.stderr[:200]}")
-
-    result = subprocess.run(
-        ["pdftoppm", "-jpeg", "-r", "150", str(pdf_path), str(temp_dir / "page")],
-        capture_output=True,
-        text=True,
-    )
-    if result.returncode != 0:
-        raise RuntimeError(f"Image conversion failed: {result.stderr[:200]}")
-
-    return sorted(temp_dir.glob("page-*.jpg"))
+    pdf = convert(doc_path, temp_dir, "pdf")
+    return render_pages(pdf, temp_dir, "page", 150)
 
 
 def create_page_grid(

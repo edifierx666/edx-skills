@@ -1,0 +1,21 @@
+{
+  "skill": "edx-effect-lifecycle-closure",
+  "test_cases": [
+    {
+      "input": "路由切换后轮询没停，帮我检查清理。",
+      "should_trigger": true
+    },
+    {
+      "input": "为什么重复打开组件会多触发一次监听？",
+      "should_trigger": true
+    },
+    {
+      "input": "这个请求会不会执行？",
+      "should_trigger": false
+    },
+    {
+      "input": "新建一个普通无异步逻辑的展示页。",
+      "should_trigger": false
+    }
+  ]
+}

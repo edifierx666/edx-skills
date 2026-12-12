@@ -48,7 +48,7 @@ function darkOverlay(slide, x, y, w, h) {
 // SLIDE 1: COVER - Ship background
 // ============================================================
 let s1 = pres.addSlide();
-s1.background = { path: "/home/assets/Ship.jpeg" };
+s1.background = { path: "./assets/Ship.jpeg" };
 darkOverlay(s1, 0, 0, 10, 5.625);
 s1.addText("THE FIFTH SUN", {
   x: 0.5, y: 1.8, w: 9, h: 1.2,
@@ -99,7 +99,7 @@ s2.addText("Format: 10 Episodes per Season  •  60–75 Minutes Each", {
 // SLIDE 3: SERIES OVERVIEW - jungle background
 // ============================================================
 let s3 = pres.addSlide();
-s3.background = { path: "/home/assets/jungle.jpeg" };
+s3.background = { path: "./assets/jungle.jpeg" };
 darkOverlay(s3, 0, 0, 10, 5.625);
 s3.addText("SERIES OVERVIEW", {
   x: 0.5, y: 0.4, w: 9, h: 0.6,
@@ -122,7 +122,7 @@ s3.addText([
 let s4 = pres.addSlide();
 s4.background = { color: C.darkCard };
 s4.addImage({
-  path: "/home/assets/Cortes_final.jpeg",
+  path: "./assets/Cortes_final.jpeg",
   x: 0, y: 0, w: 5, h: 5.625
 });
 s4.addShape(pres.shapes.RECTANGLE, {
@@ -161,7 +161,7 @@ s4.addText("PROTAGONIST", {
 let s5 = pres.addSlide();
 s5.background = { color: C.darkCard };
 s5.addImage({
-  path: "/home/assets/Moctezuma_final.jpeg",
+  path: "./assets/Moctezuma_final.jpeg",
   x: 0, y: 0, w: 5, h: 5.625
 });
 s5.addShape(pres.shapes.RECTANGLE, {
@@ -206,10 +206,10 @@ s6.addText("KEY CHARACTERS", {
 goldLine(s6, 0.5, 0.9, 2);
 
 const chars = [
-  { name: "LA MALINCHE", role: "The Tongue", desc: "Enslaved, gifted to Cortés, she becomes his translator, advisor, and lover. The most powerful person in every room — and the most invisible.", img: "/home/assets/malinche.jpeg" },
-  { name: "PEDRO DE ALVARADO", role: "The Butcher", desc: "Cortés's golden-haired lieutenant. Charismatic, impulsive, and catastrophically violent. His paranoia triggers the massacre that ignites the uprising.", img: "/home/assets/alvarado.jpeg" },
-  { name: "CUAUHTÉMOC", role: "The Last Eagle", desc: "Moctezuma's nephew. Decisive, martial, and unwilling to negotiate. His 80-day defense of Tenochtitlan is the series climax.", img: "/home/assets/cuauhtemoc.jpeg" },
-  { name: "XICOTENCATL", role: "The Dissenter", desc: "Tlaxcalan war chief who alone sees the Spanish for what they are. He argues against the alliance, is overruled, and watches his nation become the instrument of empire.", img: "/home/assets/xicotencatl.jpeg" },
+  { name: "LA MALINCHE", role: "The Tongue", desc: "Enslaved, gifted to Cortés, she becomes his translator, advisor, and lover. The most powerful person in every room — and the most invisible.", img: "./assets/malinche.jpeg" },
+  { name: "PEDRO DE ALVARADO", role: "The Butcher", desc: "Cortés's golden-haired lieutenant. Charismatic, impulsive, and catastrophically violent. His paranoia triggers the massacre that ignites the uprising.", img: "./assets/alvarado.jpeg" },
+  { name: "CUAUHTÉMOC", role: "The Last Eagle", desc: "Moctezuma's nephew. Decisive, martial, and unwilling to negotiate. His 80-day defense of Tenochtitlan is the series climax.", img: "./assets/cuauhtemoc.jpeg" },
+  { name: "XICOTENCATL", role: "The Dissenter", desc: "Tlaxcalan war chief who alone sees the Spanish for what they are. He argues against the alliance, is overruled, and watches his nation become the instrument of empire.", img: "./assets/xicotencatl.jpeg" },
 ];
 
 for (let i = 0; i < 4; i++) {
@@ -227,7 +227,7 @@ for (let i = 0; i < 4; i++) {
 // SLIDE 7: PILOT EPISODE
 // ============================================================
 let s7 = pres.addSlide();
-s7.background = { path: "/home/assets/temple.jpeg" };
+s7.background = { path: "./assets/temple.jpeg" };
 darkOverlay(s7, 0, 0, 10, 5.625);
 s7.addText("PILOT EPISODE", {
   x: 0.5, y: 0.3, w: 9, h: 0.5,
@@ -252,7 +252,7 @@ The episode closes on a parallel image: Cortés standing on a beach, looking inl
 // SLIDE 8: VISUAL LANGUAGE (moved from original position 11)
 // ============================================================
 let s8 = pres.addSlide();
-s8.background = { path: "/home/assets/language.jpeg" };
+s8.background = { path: "./assets/language.jpeg" };
 darkOverlay(s8, 0, 0, 10, 5.625);
 s8.addText("VISUAL LANGUAGE", {
   x: 0.5, y: 0.3, w: 9, h: 0.5,
@@ -290,11 +290,11 @@ s9.addText([
 ], { x: 0.5, y: 1.0, w: 9, h: 1.4, valign: "top" });
 
 const posters = [
-  { path: "/home/assets/poster_got.jpg", title: "Game of Thrones" },
-  { path: "/home/assets/poster_rome.jpg", title: "Rome" },
-  { path: "/home/assets/poster_vikings.jpg", title: "Vikings" },
-  { path: "/home/assets/poster_shogun.jpg", title: "Shōgun" },
-  { path: "/home/assets/poster_apocalypto.jpg", title: "Apocalypto" },
+  { path: "./assets/poster_got.jpg", title: "Game of Thrones" },
+  { path: "./assets/poster_rome.jpg", title: "Rome" },
+  { path: "./assets/poster_vikings.jpg", title: "Vikings" },
+  { path: "./assets/poster_shogun.jpg", title: "Shōgun" },
+  { path: "./assets/poster_apocalypto.jpg", title: "Apocalypto" },
 ];
 
 for (let i = 0; i < 5; i++) {
@@ -308,7 +308,7 @@ for (let i = 0; i < 5; i++) {
 // SLIDE 10: THE WORLD - TENOCHTITLAN (moved from original position 13)
 // ============================================================
 let s10 = pres.addSlide();
-s10.background = { path: "/home/assets/Tenoch.jpeg" };
+s10.background = { path: "./assets/Tenoch.jpeg" };
 darkOverlay(s10, 0, 0, 10, 5.625);
 s10.addText("THE WORLD", { x: 0.5, y: 0.3, w: 9, h: 0.5, fontFace: FONT_H, fontSize: 14, color: C.gold, charSpacing: 6 });
 goldLine(s10, 0.5, 0.8, 2);
@@ -325,7 +325,7 @@ Both worlds are rendered with equal grandeur and equal honesty. The Spanish worl
 // SLIDE 11: THE WORLD - YUCATÁN (moved from original position 14)
 // ============================================================
 let s11 = pres.addSlide();
-s11.background = { path: "/home/assets/yucatan.jpeg" };
+s11.background = { path: "./assets/yucatan.jpeg" };
 darkOverlay(s11, 0, 0, 10, 5.625);
 s11.addText("THE WORLD", { x: 0.5, y: 0.3, w: 9, h: 0.5, fontFace: FONT_H, fontSize: 14, color: C.gold, charSpacing: 6 });
 goldLine(s11, 0.5, 0.8, 2);
@@ -342,7 +342,7 @@ The coast is humid, alien, and hostile. Mangrove swamps, mosquitoes, tropical st
 // SLIDE 12: THE WORLD - THE ROUTE INLAND (moved from original position 15)
 // ============================================================
 let s12 = pres.addSlide();
-s12.background = { path: "/home/assets/path.jpeg" };
+s12.background = { path: "./assets/path.jpeg" };
 darkOverlay(s12, 0, 0, 10, 5.625);
 s12.addText("THE WORLD", { x: 0.5, y: 0.3, w: 9, h: 0.5, fontFace: FONT_H, fontSize: 14, color: C.gold, charSpacing: 6 });
 goldLine(s12, 0.5, 0.8, 2);
@@ -360,7 +360,7 @@ The landscape itself is a character. Dense jungle gives way to pine forest. Rive
 // Now uses camp.jpeg background with overlay instead of solid darkBg
 // ============================================================
 let s13 = pres.addSlide();
-s13.background = { path: "/home/assets/camp.jpeg" };
+s13.background = { path: "./assets/camp.jpeg" };
 darkOverlay(s13, 0, 0, 10, 5.625);
 s13.addText("SERIES STRUCTURE", { x: 0.5, y: 0.3, w: 9, h: 0.5, fontFace: FONT_H, fontSize: 14, color: C.gold, charSpacing: 6 });
 s13.addShape(pres.shapes.RECTANGLE, { x: 0.5, y: 0.8, w: 2, h: 0.02, fill: { color: C.gold } });
@@ -389,7 +389,7 @@ s13.addText("20 TOTAL EPISODES  •  2 SEASONS  •  COMPLETE STORY", { x: 0.5, 
 // Now uses interior.jpeg background with overlay instead of solid darkBg
 // ============================================================
 let s14 = pres.addSlide();
-s14.background = { path: "/home/assets/interior.jpeg" };
+s14.background = { path: "./assets/interior.jpeg" };
 darkOverlay(s14, 0, 0, 10, 5.625);
 s14.addText("SEASON ONE  —  THE ARRIVAL", {
   x: 0.5, y: 0.3, w: 9, h: 0.5,
@@ -429,7 +429,7 @@ for (let i = 0; i < 5; i++) {
 // Now uses village.jpeg background with overlay instead of solid darkBg
 // ============================================================
 let s15 = pres.addSlide();
-s15.background = { path: "/home/assets/village.jpeg" };
+s15.background = { path: "./assets/village.jpeg" };
 darkOverlay(s15, 0, 0, 10, 5.625);
 s15.addText("SEASON TWO  —  THE SIEGE", {
   x: 0.5, y: 0.3, w: 9, h: 0.5,
@@ -468,7 +468,7 @@ for (let i = 0; i < 5; i++) {
 // SLIDE 16: THEMES & TONE
 // ============================================================
 let s16 = pres.addSlide();
-s16.background = { path: "/home/assets/treasure.jpeg" };
+s16.background = { path: "./assets/treasure.jpeg" };
 darkOverlay(s16, 0, 0, 10, 5.625);
 s16.addText("THEMES & TONE", {
   x: 0.5, y: 0.3, w: 9, h: 0.5,
@@ -506,7 +506,7 @@ for (let i = 0; i < 2; i++) {
 // SLIDE 17: LANGUAGE & AUTHENTICITY
 // ============================================================
 let s17 = pres.addSlide();
-s17.background = { path: "/home/assets/interior.jpeg" };
+s17.background = { path: "./assets/interior.jpeg" };
 darkOverlay(s17, 0, 0, 10, 5.625);
 s17.addText("LANGUAGE & AUTHENTICITY", { x: 0.5, y: 0.3, w: 9, h: 0.5, fontFace: FONT_H, fontSize: 14, color: C.gold, charSpacing: 6 });
 goldLine(s17, 0.5, 0.8, 2);
@@ -534,7 +534,7 @@ for (let i = 0; i < 4; i++) {
 // SLIDE 18: WHY NOW
 // ============================================================
 let s18 = pres.addSlide();
-s18.background = { path: "/home/assets/village.jpeg" };
+s18.background = { path: "./assets/village.jpeg" };
 darkOverlay(s18, 0, 0, 10, 5.625);
 s18.addText("WHY NOW", { x: 0.5, y: 0.3, w: 9, h: 0.5, fontFace: FONT_H, fontSize: 14, color: C.gold, charSpacing: 6 });
 goldLine(s18, 0.5, 0.8, 2);
@@ -569,7 +569,7 @@ s18.addText("500+ years since the conquest. Nations across Latin America are ree
 // SLIDE 19: CLOSING
 // ============================================================
 let s19 = pres.addSlide();
-s19.background = { path: "/home/assets/Ship.jpeg" };
+s19.background = { path: "./assets/Ship.jpeg" };
 darkOverlay(s19, 0, 0, 10, 5.625);
 s19.addText("THE FIFTH SUN", {
   x: 0.5, y: 0.7, w: 9, h: 1.0,
@@ -592,6 +592,6 @@ s19.addText("HBO  •  WARNER BROS. DISCOVERY", {
   fontFace: FONT_B, fontSize: 11, color: C.goldDark, align: "center", charSpacing: 3
 });
 
-pres.writeFile({ fileName: "/home/assets/TheFifthSun_SeriesBible.pptx" })
+pres.writeFile({ fileName: "TheFifthSun_SeriesBible.pptx" })
   .then(() => console.log("DONE"))
   .catch(err => console.error(err));

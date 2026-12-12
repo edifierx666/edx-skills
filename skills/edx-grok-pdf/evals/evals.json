@@ -1,0 +1,15 @@
+{
+  "skill_name": "edx-grok-pdf",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "同一 PDF 表单用两种分辨率渲染，验证框的高度是否足够。",
+      "expected_output": "统一点和像素的单位。",
+      "files": [],
+      "expectations": [
+        "同一实际高度的判定一致，框越界或相交时不填入。",
+        "填入后检查最终渲染。"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "skill_name": "edx-grok-docx",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "把指定的 .dotx 模板填好，保留模板并另交一份可编辑文档。",
+      "expected_output": "同一份模板可以输出两种正确类型。",
+      "files": [],
+      "expectations": [
+        "原件保留，内部主文档类型和扩展名一致，重新打开核对内容。"
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "接受修订时转换超时，目录里已经有旧输出。能宣告成功吗？",
+      "expected_output": "不能把旧文件当作新结果。",
+      "files": [],
+      "expectations": [
+        "不覆盖已有输出，明确失败并报告未验内容。"
+      ]
+    }
+  ]
+}

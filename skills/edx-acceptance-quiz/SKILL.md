@@ -1,10 +1,12 @@
 ---
 name: edx-acceptance-quiz
-description: "Use before merging or accepting a large change the user didn't fully watch happen - e.g. '帮我理解这次改动', '出题考我', '验收一下', 'acceptance quiz', or after a long work session when the user wants to verify they understand what was built. Generates a version-bound change report plus a quiz that separates user understanding from engineering readiness."
+description: "Use for explicit change-understanding quizzes or pre-merge comprehension checks. 触发于出题考我、验收我对改动的理解。仅解释改动、功能测试或工程评审时不出题。"
 ---
 # 验收考试（Acceptance Quiz）
 
 ## 核心边界
+
+仅在用户明确要求测验、验收理解，或合并前核对自己是否掌握改动时使用。只问“帮我理解这次改动”时，直接解释改动动机、行为差异和风险。仅要求工程评审或普通功能验收时，按实际要求检查并汇报，不出题、不额外生成报告。
 
 这是一次只读的理解验收：读取代码和历史，生成报告与测验，但不修改源代码、测试、配置或依赖。发现代码问题时记录证据，不顺手修复。
 
@@ -40,7 +42,7 @@ description: "Use before merging or accepting a large change the user didn't ful
 
 ### 3. 生成理解报告
 
-默认在 `.__docs` 生成 HTML 报告；用户明确要求时可使用 Markdown。报告包含：
+用户只要聊天测验时直接出题，保留用于核对的版本和范围，不写文件。需要验收报告时，默认在 `.__docs` 生成 HTML，用户可指定其他格式。报告包含以下内容。
 
 1. **验收快照**：commit、工作区状态、纳入与排除范围。
 2. **动机与上下文**：为什么做、解决什么问题。
@@ -50,13 +52,13 @@ description: "Use before merging or accepting a large change the user didn't ful
 6. **风险与边界**：已处理、未验证和明确搁置的场景。
 7. **工程证据**：测试、运行验证及其缺口；未执行的项目必须如实标记。
 
-聊天中给出报告路径和摘要。
+生成文件时在聊天中给出摘要与报告文件名。
 
-**完成标准：** 报告文件已生成且可读取，包含版本快照、全部重要行为变化以及工程证据状态。
+**完成标准：** 回答或报告包含版本快照、重要行为变化和工程证据状态。生成文件时还要验证可读性。
 
 ### 4. 出理解题
 
-在报告底部出题：
+在用户指定的聊天或报告中出题。
 
 - 大型改动通常 5–8 题；单文件且不改变公开接口、数据结构或异步流程的小修复可降为 2–3 题，必要时直接说明无需考试。
 - 题目考行为推演和设计理解，例如“输入 X 会发生什么”“为什么不能直接 Y”。
@@ -68,7 +70,7 @@ description: "Use before merging or accepting a large change the user didn't ful
 
 ### 5. 核对版本与答案
 
-用户作答前重新检查当前版本快照。若代码、commit 或纳入范围已变化，原报告和测验立即过期，必须基于新快照重新生成。
+收到答案时重新检查当前版本快照。若代码、commit 或纳入范围已变化，原报告和测验立即过期，必须基于新快照重新生成。
 
 逐题核对答案：
 

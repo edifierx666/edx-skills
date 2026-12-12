@@ -1,0 +1,21 @@
+{
+  "skill": "edx-async-state-completeness",
+  "test_cases": [
+    {
+      "input": "刷新列表总是闪一下暂无数据。",
+      "should_trigger": true
+    },
+    {
+      "input": "仪表盘一个区块失败时如何保留其余结果？",
+      "should_trigger": true
+    },
+    {
+      "input": "快速切换标签后旧请求覆盖了新结果，只修乱序。",
+      "should_trigger": false
+    },
+    {
+      "input": "修复保存失败却关掉弹窗的问题。",
+      "should_trigger": false
+    }
+  ]
+}

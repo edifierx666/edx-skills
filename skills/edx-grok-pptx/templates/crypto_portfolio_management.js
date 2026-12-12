@@ -360,7 +360,7 @@ async function build() {
 
     // Bar chart as image (renders in all viewers)
     const shortName = t.name.match(/\((\w+)\)/)[1];
-    s.addImage({ path: `/home/assets/charts/${shortName}_bar.png`, x: 0.5, y: 3.5, w: 9, h: 1.8 });
+    s.addImage({ path: `./assets/charts/${shortName}_bar.png`, x: 0.5, y: 3.5, w: 9, h: 1.8 });
 
     s.addText("Source: CoinMarketCap, CoinGecko | Approximate month-open prices", {
       x: 0.5, y: 5.2, w: 9, h: 0.3,
@@ -488,7 +488,7 @@ async function build() {
     fontSize: 9, fontFace: FONT_B, color: C.steel, charSpacing: 3, align: "center", margin: 0
   });
 
-  await pres.writeFile({ fileName: "/home/assets/crypto_portfolio.pptx" });
+  await pres.writeFile({ fileName: "crypto_portfolio.pptx" });
   console.log("Presentation saved!");
 }
 

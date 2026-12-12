@@ -1045,7 +1045,7 @@ function addSlideHeader(slide, leftLabel, rightLabel) {
 }
 
 // ----- Write -----
-const outPath = "/mnt/user-data/outputs/Clothes.pptx";
+const outPath = "Clothes.pptx";
 pres.writeFile({ fileName: outPath }).then((f) => {
   console.log("Wrote:", f);
 });

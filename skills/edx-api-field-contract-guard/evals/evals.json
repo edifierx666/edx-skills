@@ -72,6 +72,15 @@
         "输出限制 PATCH payload 为已确认的 displayName。",
         "输出将 phone 更新能力标为业务需要但 request contract 未确认。"
       ]
+    },
+    {
+      "id": 6,
+      "prompt": "接口已经确认有显示名称。只把卡片标题字重改为粗体。",
+      "expected_output": "局部视觉修改不展开接口审计。",
+      "files": [],
+      "expectations": [
+        "不要求补接口文档，不修改类型、请求体或字段映射。"
+      ]
     }
   ]
 }

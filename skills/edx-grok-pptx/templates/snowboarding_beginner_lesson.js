@@ -680,8 +680,8 @@ async function build() {
     });
   }
 
-  await pres.writeFile({ fileName: "/home/assets/Snowboarding.pptx" });
-  console.log("Wrote /home/assets/Snowboarding.pptx");
+  await pres.writeFile({ fileName: "Snowboarding.pptx" });
+  console.log("Wrote Snowboarding.pptx");
 }
 
 build().catch((e) => { console.error(e); process.exit(1); });

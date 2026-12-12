@@ -11,77 +11,26 @@ Usage:
 
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
-from office.soffice import get_soffice_env
+from office.render import convert, render_pages
 
 
 def convert_to_pdf(input_path: Path, output_dir: Path) -> Path:
-    """Convert document to PDF using LibreOffice."""
-    result = subprocess.run(
-        [
-            "soffice",
-            "--headless",
-            "--convert-to",
-            "pdf",
-            "--outdir",
-            str(output_dir),
-            str(input_path),
-        ],
-        capture_output=True,
-        text=True,
-        env=get_soffice_env(),
-    )
-    if result.returncode != 0:
-        print(f"Error: PDF conversion failed: {result.stderr}", file=sys.stderr)
-        sys.exit(1)
-    pdf_path = output_dir / f"{input_path.stem}.pdf"
-    if not pdf_path.exists():
-        print(f"Error: Expected {pdf_path} not created", file=sys.stderr)
-        sys.exit(1)
-    return pdf_path
+    return convert(input_path, output_dir, "pdf")
 
 
 def convert_to_images(input_path: Path, output_dir: Path) -> list[Path]:
-    """Convert document to per-page JPEG images."""
-    pdf_path = convert_to_pdf(input_path, output_dir)
-    prefix = output_dir / "page"
-    result = subprocess.run(
-        ["pdftoppm", "-jpeg", "-r", "150", str(pdf_path), str(prefix)],
-        capture_output=True,
-        text=True,
-    )
-    if result.returncode != 0:
-        print(f"Error: Image conversion failed: {result.stderr}", file=sys.stderr)
-        sys.exit(1)
-    images = sorted(output_dir.glob("page-*.jpg"))
-    return images
+    with tempfile.TemporaryDirectory() as tmp:
+        pdf = convert_to_pdf(input_path, Path(tmp))
+        return render_pages(pdf, output_dir, "page", 150)
 
 
 def convert_to_docx(input_path: Path, output_dir: Path) -> Path:
-    """Convert .doc or .dotx to .docx using LibreOffice."""
-    result = subprocess.run(
-        [
-            "soffice",
-            "--headless",
-            "--convert-to",
-            "docx",
-            "--outdir",
-            str(output_dir),
-            str(input_path),
-        ],
-        capture_output=True,
-        text=True,
-        env=get_soffice_env(),
-    )
-    if result.returncode != 0:
-        print(f"Error: DOCX conversion failed: {result.stderr}", file=sys.stderr)
-        sys.exit(1)
-    docx_path = output_dir / f"{input_path.stem}.docx"
-    if not docx_path.exists():
-        print(f"Error: Expected {docx_path} not created", file=sys.stderr)
-        sys.exit(1)
-    return docx_path
+    if input_path.suffix.lower() not in {".dotx", ".doc"}:
+        raise ValueError("Conversion to DOCX expects .doc or .dotx input")
+    return convert(input_path, output_dir, "docx")
 
 
 if __name__ == "__main__":
@@ -106,8 +55,8 @@ if __name__ == "__main__":
     rename_to = None
     if args.output_path:
         out = Path(args.output_path)
-        if out.suffix:  # looks like a file path
-            output_dir = out.parent if str(out.parent) != "." else Path(".")
+        if out.suffix and not out.is_dir() and args.to != "images":
+            output_dir = out.parent
             rename_to = out
         else:
             output_dir = out
@@ -116,28 +65,26 @@ if __name__ == "__main__":
     else:
         output_dir = Path(".")
 
-    output_dir.mkdir(parents=True, exist_ok=True)
-
     if not input_path.is_file():
         print(f"Error: {input_path} not found", file=sys.stderr)
         sys.exit(1)
 
-    import shutil
-
-    if args.to == "pdf":
-        result = convert_to_pdf(input_path, output_dir)
-        if rename_to:
-            shutil.move(str(result), str(rename_to))
-            result = rename_to
-        print(f"Created: {result}")
-    elif args.to == "images":
-        images = convert_to_images(input_path, output_dir)
-        print(f"Created {len(images)} image(s):")
-        for img in images:
-            print(f"  {img}")
-    elif args.to == "docx":
-        result = convert_to_docx(input_path, output_dir)
-        if rename_to:
-            shutil.move(str(result), str(rename_to))
-            result = rename_to
-        print(f"Created: {result}")
+    try:
+        output_dir.mkdir(parents=True, exist_ok=True)
+        if args.to == "images":
+            images = convert_to_images(input_path, output_dir)
+            print(f"Created {len(images)} image(s):")
+            for img in images:
+                print(f"  {img}")
+        else:
+            output = rename_to or output_dir / f"{input_path.stem}.{args.to}"
+            if output.resolve() == input_path.resolve():
+                raise ValueError("Choose a separate output file")
+            if output.suffix.lower() != "." + args.to:
+                raise ValueError(f"Expected a .{args.to} output file")
+            converter = convert_to_pdf if args.to == "pdf" else convert_to_docx
+            with tempfile.TemporaryDirectory(dir=output_dir) as temp:
+                converter(input_path, Path(temp)).replace(output)
+            print(f"Created: {output}")
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
+        sys.exit(f"Error: {error}")
